@@ -50,6 +50,6 @@ LLM이나 ML 대리모델이 예측한 수치($V_{th}$, $I_{\text{on}}$, $BV$ �
    - **Fourier Neural Operator (FNO-2D)** 또는 **Physics-Informed U-Net**: 전역 푸아송 장거리 상호작용(주파수 공간 전역 커널)과 접합부 급격한 경계(공간 컨볼루션)를 동시에 포착.
 3. **물리 손실(Physics-Informed Loss) + 하이브리드 뉴턴 초기값(ML-Warmstart)**:
    - 순수 데이터 손실 $\mathcal{L}_{\text{data}}$에 이산 유한체적 푸아송/연속방정식 잔차 $\mathcal{L}_{\text{PDE}} = \|F_{\text{FVM}}(\hat{\psi}, \hat{n}, \hat{p})\|_2^2$를 결합.
-   - **실전 가속 전략(ML-Warmstart Newton)**: 대리모델이 예측한 $(\hat{\psi}, \hat{n}, \hat{p})$를 `DeviceSolver2D` 뉴턴 솔버의 **초기 추정값(initial guess)**으로 투입하면, 뉴턴 반복 횟수를 10~15회에서 **2~3회로 단축**하면서도 **100% 물리 솔버 정밀도($10^{-8}\,\text{V}$)**를 유지할 수 있습니다!
+   - **실전 가속 전략(ML-Warmstart Newton)**: 대리모델이 예측한 $(\hat{\psi}, \hat{n}, \hat{p})$를 `DeviceSolver2D` 뉴턴 솔버의 **초기 추정값(initial guess)**으로 씁니다. 최종 해는 여전히 물리 솔버가 구하므로 정확도는 솔버의 수렴 허용오차로 정해집니다. 추론 시간을 포함해 뉴턴 반복을 얼마나 줄이는지는 아직 측정하지 않았으며, 측정한 뒤에만 보고합니다. 관련 선행 연구로 TCAD 초기값을 CNN으로 예측한 연구(Han 외, IEEE TED 2021)와 FNO 기반 초기값 연구(SISPAD 2024)가 있습니다.
 4. **Active Learning + 워크스테이션 학습 자동화**:
    - GP 불확실성 또는 PDE 잔차 $\|F_{\text{FVM}}\|$가 큰 설계점을 자동으로 선별하여 Linux 워크스테이션에서 `DeviceSolver2D`로 정답 데이터를 추가 생성하고 모델을 점진 재학습합니다.
