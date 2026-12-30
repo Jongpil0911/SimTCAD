@@ -15,8 +15,8 @@ SimTCAD는 MVP(v0.1)에서 출발해 3~5년에 걸쳐 상용 TCAD 스위트(comm
   - 충격 이온화(Impact Ionization: Chynoweth / Okuto–Crowell) 및 밴드간 터널링(BTBT, Kane/Hurkx) 추가로 항복전압($BV$)·TFET 해석 지원
   - **상용 TCAD 덱 변환기(Commercial-Style Deck Converter v0.1)**: 기존 commercial TCAD/commercial TCAD 스타일 입력 덱의 구조·바이어스·물리 블록을 SimTCAD `.otd`/`.ots`로 반자동 변환하는 CLI 마이그레이션 도구 개발
 
-## Phase 2 (Year 1–2): C++ 고성능 코어, 공정 통합, 웹 GUI 모델러 (v0.6 → v1.0)
-- **C++20 기하·격자·어셈블리 커널 + `pybind11`**: OpenCASCADE(기하) + Gmsh/TetGen/CGAL(적응형 메쉬) + Eigen/PETSc/MUMPS(희소 행렬 솔버)로 Python 대비 20~50배 고속화.
+## Phase 2 (Year 1–2): 고성능 코어, 공정 통합, 웹 GUI 모델러 (v0.6 → v1.0)
+- **고성능 기하·격자·어셈블리 커널**: 현재 Rust 코어(`simtcad-core`, PyO3 Python 바인딩 및 C ABI)를 확장하고, OpenCASCADE(기하) + Gmsh/TetGen/CGAL(적응형 메쉬) + 희소 선형 솔버 연동을 추진합니다.
 - **공정-소자 결합(`simtcad.fab` ↔ `simtcad.device`)**: TU Wien **ViennaPS / ViennaLS** 레벨셋 토포그래피 공정과 2D Fickian/Pair-Diffusion 열공정 솔버를 연동해 공정 결과 격자를 그대로 소자 솔버로 전달.
 - **웹 GUI 모델러 v1.0**: 워크스테이션 백엔드와 **TypeScript + Three.js / vtk.js** 프론트엔드 구현(태블릿의 터치 및 브라우저 환경에 최적화).
 - **AI Design Agent v1.0**: 다목적 베이지안 최적화(Pareto Front: $I_{\text{on}}$ vs $I_{\text{off}}$ vs $BV$), LLM 기반 자동 메쉬 리파인먼트·수렴 실패 복구(자동 바이어스 스텝 축소 및 초기값 보간).

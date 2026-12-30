@@ -8,48 +8,7 @@ SimTCAD는 **물리 계산의 중복 구현을 피하면서도** 고성능 수�
 
 ## 1. 계층 구조 (Layer Diagram)
 
-```mermaid
-graph TD
-    subgraph UI["TypeScript Web UI (web/)"]
-        A1["덱 편집기 (.otd/.ots/.toml 구문 강조)"]
-        A2["실행기 & 실시간 WebSocket 로그"]
-        A3["Plotly 뷰어 (I-V / 밴드 / 2D 필드)"]
-        A4["라이선스 분류 대시보드 (Triage)"]
-    end
-
-    subgraph PY["Python 오케스트레이션 계층 (src/simtcad/)"]
-        B1["FastAPI 서버 (simtcad serve)<br/>REST + WebSocket"]
-        B2["CLI · FlowRunner · 덱 파서 · AI 설계 · 보고서 · MCP"]
-        B3["DeviceSolver2D (engine='python' | 'rust')<br/>Python 참조 오라클 유지"]
-    end
-
-    subgraph FFI["바인딩 / 상호운용 계층"]
-        C1["simtcad-py (PyO3 + maturin)<br/>모듈: simtcad._core"]
-        C2["simtcad-capi (cdylib / staticlib)<br/>헤더: include/simtcad.h (cbindgen)"]
-    end
-
-    subgraph CORE["Rust 물리 커널 (crates/simtcad-core)"]
-        D1["2D FVM 메시 · Voronoi 제어체적 · 엣지 결합"]
-        D2["Scharfetter-Gummel 플럭스 · 수치 안정 Bernoulli"]
-        D3["물리 트레이트: MobilityModel · RecombinationModel<br/>확장 훅: BandEdgeModel · PolarizationModel · DynamicChargeModel"]
-        D4["rayon 병렬 평가 + 결정론적 CSC 야코비안 조립"]
-        D5["LinearSolver 트레이트<br/>FaerLuSolver (심볼릭 LU 캐싱) / CallbackLinearSolver (C FFI)"]
-    end
-
-    subgraph EXT["외부 네이티브 생태계"]
-        E1["C / C++ / Fortran / MATLAB 호출자<br/>(examples/c/diode.c)"]
-        E2["외부 C 선형 솔버 콜백<br/>(UMFPACK / MKL PARDISO / cuDSS)"]
-    end
-
-    UI <-->|HTTP REST & WebSocket| B1
-    B1 --> B2
-    B2 --> B3
-    B3 -->|engine='rust'| C1
-    C1 --> CORE
-    E1 --> C2
-    C2 --> CORE
-    D5 -.->|CallbackLinearSolver| E2
-```
+![SimTCAD 다중 언어 아키텍처](diagrams/multilanguage_architecture_ko.svg)
 
 ---
 

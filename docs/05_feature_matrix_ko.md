@@ -11,7 +11,7 @@
 | 항목 | **SimTCAD** (v0.1 → 목표) | **DEVSIM** [1] | **Sandia Charon** [2] | **ViennaPS / ViennaLS** [3] |
 |---|---|---|---|---|
 | **라이선스** | **Apache-2.0** (오픈소스) | **Apache-2.0** (오픈소스) | 오픈소스 (Sandia/BSD-style, C++ + Trilinos) | **MIT** (오픈소스, TU Wien) |
-| **주 구현 언어** | Python (MVP) → C++20 + `pybind11` (Phase 2) | C++ 코어 + Python API | C++ + Trilinos + MPI | C++ (헤더/라이브러리) + Python 바인딩 |
+| **주 구현 언어** | Python, 선택적 Rust 커널 및 C ABI | C++ 코어 + Python API | C++ + Trilinos + MPI | C++ (헤더/라이브러리) + Python 바인딩 |
 | **워크벤치 / 스윕** | `simtcad.flow` (TOML + `@param@`, DAG) | 없음 (Python 스크립트로 직접 구성) | 없음 (XML/YAML + 외부 스크립트) | 없음 (Python/C++ API 호출) |
 | **구조 편집 / 메쉬** | `simtcad.geom` (2D FVM; Phase 2: OCCT+Gmsh+Web UI) | 내장 1D/2D 구조화 메쉬 + Gmsh/Genius 임포트 | Exodus II (Cubit/Trelis 외부 메쉬) | Sparse Level-Set (ViennaLS) 토포그래피 메쉬 |
 | **공정 시뮬레이션** | `simtcad.fab` (1D Deal–Grove/Implant/Anneal + ViennaPS 브리지) | 미제공 (소자 전용) | 미제공 (소자 전용) | **전문화**: 식각·증착·플라즈마·레벨셋 토포그래피 (2D/3D) |

@@ -7,40 +7,7 @@
 
 SimTCAD is designed as four layers: **AI design agent layer → workflow/deck layer → geometry, process and device physics kernel layer → visualisation and GUI modeler layer**.
 
-```text
-+--------------------------------------------------------------------------+
-|  Layer 4: User & AI Interaction                                          |
-|  - CLI (simtcad run / design / mcp)                                      |
-|  - AI Design Agent (simtcad.ai: LLM Adapter + GP-BO + Neural Surrogate)   |
-|  - MCP Server (run_deck, list_results, get_iv, design_device)            |
-|  - [Planned] Web GUI Modeler (TS + Three.js/vtk.js, browser client)       |
-+--------------------------------------------------------------------------+
-                                    |
-                                    v
-+--------------------------------------------------------------------------+
-|  Layer 3: Experiment Workbench & Command Front-End                       |
-|  - simtcad.flow: DAG Node Runner, Cartesian Sweep, JSON/CSV Store        |
-|  - simtcad.deck: Native .otd/.ots Parser + @param@ Substitution + TOML    |
-+--------------------------------------------------------------------------+
-                                    |
-         +--------------------------+--------------------------+
-         v                                                     v
-+-------------------------------+       +----------------------------------+
-|  Layer 2A: Geometry & Process |       |  Layer 2B: Device Physics Solver |
-|  - simtcad.geom (Mesh2D FVM)  |------>|  - simtcad.device (Solver2D)     |
-|  - simtcad.fab (Deal-Grove,   |       |    * Box-Integration FVM         |
-|    Implant, Anneal, ViennaPS) |       |    * Scharfetter-Gummel Flux     |
-|  - [Planned] C++ Kernel via   |       |    * Exact Sparse Analytical Jac |
-|    pybind11 (OCCT/Gmsh/CGAL)  |       |    * Bank-Rose Damped Newton     |
-+-------------------------------+       +----------------------------------+
-                                    |
-                                    v
-+--------------------------------------------------------------------------+
-|  Layer 1: Visualization & Verification                                   |
-|  - simtcad.viz: SciencePlots ['science','ieee'] 300 DPI                  |
-|  - Planned cross-validation vs DEVSIM & Analytic Theory                  |
-+--------------------------------------------------------------------------+
-```
+![SimTCAD layered architecture](diagrams/layered_architecture.svg)
 
 ---
 
@@ -76,7 +43,10 @@ This discretisation prevents numerical oscillations even for steep potential gra
 ## 3. AI design agent layer (`simtcad.ai` + `simtcad.mcp_server`)
 
 - **Provider-agnostic LLM adapter (`LLMAdapter`)**: `OpenAIAdapter`, `AnthropicAdapter`, `XAIAdapter`, `OllamaLocalAdapter`, and an `OfflineHeuristicAdapter` that works fully without any API key, all behind the same interface. All API keys are read only from environment variables (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `XAI_API_KEY`) and are never stored in code or decks.
-- **Closed-loop optimisation (`DesignAgent`)**: parse the natural-language goal → initial sampling → physics solve with `DeviceSolver2D` → propose the next experiment with `GaussianProcessSurrogate` (RBF kernel + expected improvement) → independently re-verify the final winning design with the physics solver → output a reproducible TOML deck.
+- **Closed-loop optimisation (`DesignAgent`)**:
+
+  ![Closed-loop optimisation](diagrams/closed_loop_optimization.svg)
+
 - **MCP server (`simtcad.mcp_server`)**: exposes `run_deck`, `list_results`, `get_iv` and `design_device` so that external coding/design agents can call SimTCAD directly.
 
 ---

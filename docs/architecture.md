@@ -9,48 +9,7 @@ SimTCAD is designed as four layers so that it can provide a high-performance num
 
 ## 1. Layer diagram
 
-```mermaid
-graph TD
-    subgraph UI["TypeScript Web UI (web/)"]
-        A1["Deck editor (syntax highlighting for .otd/.ots/.toml)"]
-        A2["Runner & live WebSocket logs"]
-        A3["Plotly viewer (I-V / bands / 2D fields)"]
-        A4["Deck triage dashboard"]
-    end
-
-    subgraph PY["Python orchestration layer (src/simtcad/)"]
-        B1["FastAPI server (simtcad serve)<br/>REST + WebSocket"]
-        B2["CLI · FlowRunner · deck parser · AI design · reports · MCP"]
-        B3["DeviceSolver2D (engine='python' | 'rust')<br/>keeps the Python reference oracle"]
-    end
-
-    subgraph FFI["Binding / interoperability layer"]
-        C1["simtcad-py (PyO3 + maturin)<br/>module: simtcad._core"]
-        C2["simtcad-capi (cdylib / staticlib)<br/>header: include/simtcad.h (cbindgen)"]
-    end
-
-    subgraph CORE["Rust physics kernel (crates/simtcad-core)"]
-        D1["2D FVM mesh · Voronoi control volumes · edge couplings"]
-        D2["Scharfetter-Gummel flux · numerically stable Bernoulli"]
-        D3["Physics traits: MobilityModel · RecombinationModel<br/>extension hooks: BandEdgeModel · PolarizationModel · DynamicChargeModel"]
-        D4["rayon parallel evaluation + deterministic CSC Jacobian assembly"]
-        D5["LinearSolver trait<br/>FaerLuSolver (cached symbolic LU) / CallbackLinearSolver (C FFI)"]
-    end
-
-    subgraph EXT["External native ecosystem"]
-        E1["C / C++ / Fortran / MATLAB callers<br/>(examples/c/diode.c)"]
-        E2["External C linear-solver callbacks<br/>(UMFPACK / MKL PARDISO / cuDSS)"]
-    end
-
-    UI <-->|HTTP REST & WebSocket| B1
-    B1 --> B2
-    B2 --> B3
-    B3 -->|engine='rust'| C1
-    C1 --> CORE
-    E1 --> C2
-    C2 --> CORE
-    D5 -.->|CallbackLinearSolver| E2
-```
+![SimTCAD multi-language architecture](diagrams/multilanguage_architecture.svg)
 
 ---
 

@@ -71,6 +71,8 @@ simtcad mcp
 - [07. Native command-deck syntax (.otd / .ots)](docs/07_command_deck_format.md)
 - [GaN HEMT physics models and validation](docs/gan_hemt.md)
 
+The diagrams are editable by opening the `.excalidraw` files in [docs/diagrams/](docs/diagrams/) at [excalidraw.com](https://excalidraw.com).
+
 ## Optional features: GPU linear solver and reports
 
 - CPU `superlu` is the default linear solver. Install the optional GPU backend with `uv pip install -e ".[gpu,cudss]"`.

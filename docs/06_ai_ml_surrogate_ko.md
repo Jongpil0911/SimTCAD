@@ -20,7 +20,10 @@ SimTCAD는 단순한 수치 해석기를 넘어, **AI가 시뮬레이션 설계 
 - `run_deck(deck_path, output_root)`: `.toml` 또는 `.otd` 덱 실행 및 스윕 수행
 - `list_results(results_root)`: 완료된 시뮬레이션 매니페스트 및 지표 조회
 - `get_iv(csv_path)`: 바이어스–전류 시계열 배열 반환
-- `design_device(goal_prompt, max_evals, provider)`: 자연어 설계 목표 → 최적화 → 물리 검증 → 재현 가능한 TOML 덱 생성
+- `design_device(goal_prompt, max_evals, provider)`:
+
+  ![AI 소자 설계 흐름](diagrams/design_device_pipeline_ko.svg)
+
 
 ### 1.3 물리 솔버 Ground Truth 가드레일 (Hallucination Prevention)
 LLM이나 ML 대리모델이 예측한 수치($V_{th}$, $I_{\text{on}}$, $BV$ 등)는 **절대 단독으로 최종 결과로 채택하지 않습니다.**

@@ -25,7 +25,7 @@
 SimTCAD는 장기적으로 상용 TCAD 스위트(commercial TCAD / commercial TCAD)의 End-to-End 워크플로에 필적하는 **오픈소스 AI-Assisted 반도체 TCAD 플랫폼**을 구축하는 것을 목표로 합니다. 상용 코드·매뉴얼 문구·UI는 일절 복제하지 않으며, 모든 모듈·문법·커널을 독자적으로 설계·구현합니다.
 
 ### 축 1: 완전 물리 기반 End-to-End TCAD 파이프라인
-상용 TCAD의 기능 분리를 참조하되 독자적 모듈 명명과 현대적 Python/C++ 아키텍처로 재설계합니다.
+상용 TCAD의 기능 분리를 참조하되 독자적 모듈 명명과 현대적 Python/Rust 아키텍처로 재설계합니다.
 
 | 기능 영역 | SimTCAD 모듈 | 핵심 역할 |
 |---|---|---|

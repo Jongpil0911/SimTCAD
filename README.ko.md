@@ -73,6 +73,8 @@ simtcad mcp
 - [07. 네이티브 커맨드 덱 문법 (.otd / .ots)](docs/07_command_deck_format_ko.md)
 - [GaN HEMT 물리 모델과 검증](docs/gan_hemt_ko.md)
 
+다이어그램은 [docs/diagrams/](docs/diagrams/)의 `.excalidraw` 파일을 [excalidraw.com](https://excalidraw.com)에서 열어 편집할 수 있습니다.
+
 ## 선택 기능: GPU 선형 솔버와 보고서
 
 - CPU `superlu`가 기본 선형 솔버입니다. 선택 GPU 백엔드는 `uv pip install -e ".[gpu,cudss]"`로 설치합니다.
