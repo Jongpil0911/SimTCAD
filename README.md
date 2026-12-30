@@ -19,9 +19,9 @@ Its long-term goal is an open physics engine comparable to the end-to-end workfl
 
 | Module | Role |
 |---|---|
-| `simtcad.geom` | 2D non-uniform finite-volume (FVM) mesh, multi-region (Si / SiO₂), doping profiles, contacts |
-| `simtcad.device` | Coupled 2D FVM Poisson + drift-diffusion (Scharfetter–Gummel, exact sparse Jacobian, Bank–Rose Newton), SRH/Auger, Caughey–Thomas/Canali mobility, analytic models |
-| `simtcad.fab` | Process abstractions (Deal–Grove oxidation, Gaussian implantation, Fickian annealing, deposition/etch) and a bridge to ViennaPS/ViennaLS |
+| `simtcad.geom` | 2D and 3D non-uniform finite-volume (FVM) meshes, multi-region (Si / SiO₂), doping profiles, contacts |
+| `simtcad.device` | Coupled 2D/3D FVM Poisson + drift-diffusion (Scharfetter–Gummel, exact sparse Jacobian, Bank–Rose Newton), SRH/Auger, Caughey–Thomas/Canali mobility, Boltzmann or Fermi–Dirac statistics ([docs](docs/models/fermi_dirac.md)), 3D solver ([docs](docs/models/solver3d.md)) |
+| `simtcad.fab` | 1D/2D process simulation: implantation, diffusion, Deal–Grove oxidation and a standard process-deck subset, passed directly to the device solver ([docs](docs/models/process.md)) |
 | `simtcad.deck` | Native TCAD command-deck parser (`.otd` device decks, `.ots` structure decks, `@param@` substitution) |
 | `simtcad.flow` | Lightweight workbench runner (TOML parameter sweeps, DAG node execution, JSON/CSV output) |
 | `simtcad.viz` | Publication-quality plots with SciencePlots `['science', 'ieee']` at 300 DPI (I–V, 2D field maps, 1D band diagrams) |
@@ -29,6 +29,21 @@ Its long-term goal is an open physics engine comparable to the end-to-end workfl
 | `simtcad.mcp_server` | MCP server (`run_deck`, `list_results`, `get_iv`, `design_device`) |
 | `simtcad.materials` | GaN/AlN/AlGaN properties, spontaneous and piezoelectric polarization, Ambacher 2DEG charge-control model |
 | GaN HEMT | Heterojunction Scharfetter–Gummel, polarization interface charge, incomplete Mg ionization, buffer and surface traps, Schottky gate. Depletion-mode and p-GaN-gate enhancement-mode decks (`decks/gan_hemt_*.otd`) and validation script `scripts/run_gan_validation.py` ([docs](docs/models/gan_hemt.md)) |
+| Transient and AC | Transient analysis with trap dynamics, AC small-signal analysis ([docs](docs/models/transient.md)) |
+| Breakdown and tunnelling | Impact ionisation, band-to-band, trap-assisted and gate tunnelling ([breakdown](docs/models/breakdown.md), [tunnelling](docs/models/tunneling.md)) |
+| `simtcad.triage` | Reads existing TCAD projects and runs every simulation SimTCAD supports, listing the rest with reasons ([docs](docs/tools/triage.md)) |
+
+---
+
+## Status
+
+| | Features |
+|---|---|
+| **Implemented** | 2D/3D drift-diffusion, Boltzmann/Fermi–Dirac statistics, GaN HEMT, transient and AC analysis, impact ionisation and tunnelling, 1D/2D process simulation, native decks, AI design agent, MCP server |
+| **In development** | Self-heating (electrothermal), optical generation for solar cells and LEDs, SiC, FinFET, IGBT/superjunction, SiGe HBT, non-volatile memory, field plates, measured-data comparison and calibration, Blender-style Python design API with a live viewer |
+| **Planned** | Hydrodynamic transport, quantum corrections, mixed-mode circuit coupling and a DTCO flow (device → compact model → circuit → standard cells) |
+
+Features are marked as validated only where they match published literature or analytic theory.
 
 ---
 
@@ -62,14 +77,10 @@ simtcad mcp
 ---
 
 ## Documentation ([`docs/`](docs/README.md))
-- [01. Project overview](docs/design/01_overview.md)
-- [02. System architecture (including the GUI modeler plan)](docs/design/02_architecture.md)
-- [03. 3–5 year roadmap](docs/design/03_roadmap.md)
-- [04. Validation plan](docs/design/04_validation_plan.md)
-- [05. TCAD feature matrix](docs/design/05_feature_matrix.md)
-- [06. AI design agent and ML surrogate strategy](docs/design/06_ai_ml_surrogate.md)
-- [07. Native command-deck syntax (.otd / .ots)](docs/design/07_command_deck_format.md)
-- [GaN HEMT physics models and validation](docs/models/gan_hemt.md)
+See the [documentation index](docs/README.md). It has three parts:
+- **design/**: project design and planning, documents 01–08 (overview, architecture, roadmap, validation plan, feature matrix, AI strategy, deck format, language architecture)
+- **models/**: physical models with their validation, usage and limitations (GaN HEMT, Fermi–Dirac, transient/AC, breakdown, tunnelling, process, 3D)
+- **tools/**: workflow tools (deck triage)
 
 The diagrams are editable by opening the `.excalidraw` files in [docs/diagrams/](docs/diagrams) at [excalidraw.com](https://excalidraw.com).
 

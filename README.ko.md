@@ -13,7 +13,7 @@
 > **Author**: Jongpil Jeong ([ORCID: 0009-0003-5434-1601](https://orcid.org/0009-0003-5434-1601))  
 > **Affiliation**: Independent Researcher, Daegu, Republic of Korea (Personal open-source research project; independent of any employer. No commercial code, manual text, or UI is copied.)
 
-*English summary*: SimTCAD is an open-source, AI-assisted semiconductor TCAD suite featuring a 2D finite-volume Poisson + Drift-Diffusion solver (Scharfetter–Gummel, damped Newton, SRH/Auger, Caughey–Thomas/Canali mobility), a native TCAD command-deck parser (`.otd`/`.ots` with `@param@`) alongside TOML sweeps, an MCP server, and a provider-agnostic AI Design Agent backed by GP Bayesian Optimization and physics-solver verification.
+*English summary*: SimTCAD is an open-source, AI-assisted semiconductor TCAD suite featuring a 2D/3D finite-volume Poisson + Drift-Diffusion solver (Scharfetter–Gummel, damped Newton, SRH/Auger, Caughey–Thomas/Canali mobility), a native TCAD command-deck parser (`.otd`/`.ots` with `@param@`) alongside TOML sweeps, an MCP server, and a provider-agnostic AI Design Agent backed by GP Bayesian Optimization and physics-solver verification.
 
 ---
 
@@ -21,9 +21,9 @@
 
 | 모듈 | 역할 |
 |---|---|
-| `simtcad.geom` | 2D 비균일 유한체적(FVM) 격자, 다중 영역(Si / SiO₂), 도핑 프로파일, 전극 정의 |
-| `simtcad.device` | 결합 2D FVM Poisson + Drift-Diffusion(Scharfetter–Gummel, 정확 희소 야코비안, Bank–Rose Newton), SRH/Auger, Caughey–Thomas/Canali 이동도, 해석해 모델 |
-| `simtcad.fab` | 공정 추상화(Deal–Grove 산화, Gaussian 이온주입, Fickian 어닐링, 증착/식각) + ViennaPS/ViennaLS 연동 브리지 |
+| `simtcad.geom` | 2D·3D 비균일 유한체적(FVM) 격자, 다중 영역(Si / SiO₂), 도핑 프로파일, 전극 정의 |
+| `simtcad.device` | 결합 2D/3D FVM Poisson + Drift-Diffusion(Scharfetter–Gummel, 정확 희소 야코비안, Bank–Rose Newton), SRH/Auger, Caughey–Thomas/Canali 이동도, Boltzmann 또는 Fermi–Dirac 통계([문서](docs/models/fermi_dirac_ko.md)), 3D 솔버([문서](docs/models/solver3d_ko.md)) |
+| `simtcad.fab` | 1D/2D 공정 시뮬레이션: 이온주입, 확산, Deal–Grove 산화, 표준 공정 덱 일부. 결과를 소자 솔버에 바로 넘김([문서](docs/models/process_ko.md)) |
 | `simtcad.deck` | 네이티브 TCAD 커맨드 덱 파서(`.otd` 소자 덱, `.ots` 구조 덱, `@param@` 치환) |
 | `simtcad.flow` | 워크벤치-라이트 실험 실행기(TOML 파라미터 스윕, DAG 노드 실행, JSON/CSV 저장) |
 | `simtcad.viz` | SciencePlots `['science', 'ieee']` 300 DPI 출판급 플롯($I\text{--}V$, 2D 필드 맵, 1D 에너지 밴드) |
@@ -31,6 +31,21 @@
 | `simtcad.mcp_server` | MCP 서버 (`run_deck`, `list_results`, `get_iv`, `design_device`) |
 | `simtcad.materials` | GaN/AlN/AlGaN 물성, 자발·압전 분극, Ambacher 2DEG 전하 제어식 |
 | GaN HEMT | 이종접합 Scharfetter–Gummel, 분극 계면 전하, Mg 불완전 이온화, 버퍼·표면 트랩, 쇼트키 게이트. 공핍형 및 p-GaN 게이트 증가형 덱(`decks/gan_hemt_*.otd`)과 검증 스크립트 `scripts/run_gan_validation.py` ([문서](docs/models/gan_hemt_ko.md)) |
+| 과도·AC 해석 | 트랩 동역학을 포함한 과도 해석, AC 소신호 해석([문서](docs/models/transient_ko.md)) |
+| 항복·터널링 | 충돌 이온화, 밴드간·트랩 보조·게이트 터널링([항복](docs/models/breakdown_ko.md), [터널링](docs/models/tunneling_ko.md)) |
+| `simtcad.triage` | 기존 TCAD 프로젝트를 읽어 SimTCAD로 돌릴 수 있는 시뮬레이션은 모두 실행하고, 나머지는 이유와 함께 목록으로 정리([문서](docs/tools/triage_ko.md)) |
+
+---
+
+## 개발 현황
+
+| | 기능 |
+|---|---|
+| **구현됨** | 2D/3D 드리프트-확산, Boltzmann/Fermi–Dirac 통계, GaN HEMT, 과도·AC 해석, 충돌 이온화와 터널링, 1D/2D 공정 시뮬레이션, 네이티브 덱, AI 설계 에이전트, MCP 서버 |
+| **개발 중** | 자기발열(전기-열 결합), 태양전지·LED 광생성, SiC, FinFET, IGBT/초접합, SiGe HBT, 비휘발성 메모리, 필드 플레이트, 측정 데이터 비교·보정, 실시간 뷰어를 갖춘 블렌더식 Python 설계 API |
+| **계획** | Hydrodynamic 수송, 양자 보정, 혼합모드 회로 결합, DTCO 흐름(소자 → 컴팩트 모델 → 회로 → 표준 셀) |
+
+문헌이나 해석 이론과 일치하는 기능만 검증된 것으로 표시합니다.
 
 ---
 
@@ -64,14 +79,10 @@ simtcad mcp
 ---
 
 ## 문서 ([`docs/`](docs/README.ko.md))
-- [01. 프로젝트 개요](docs/design/01_overview_ko.md)
-- [02. 시스템 아키텍처 (GUI 모델러 계획 포함)](docs/design/02_architecture_ko.md)
-- [03. 3~5년 로드맵](docs/design/03_roadmap_ko.md)
-- [04. 검증 계획](docs/design/04_validation_plan_ko.md)
-- [05. TCAD 기능 비교 매트릭스](docs/design/05_feature_matrix_ko.md)
-- [06. AI Design Agent 및 ML 대리모델 전략](docs/design/06_ai_ml_surrogate_ko.md)
-- [07. 네이티브 커맨드 덱 문법 (.otd / .ots)](docs/design/07_command_deck_format_ko.md)
-- [GaN HEMT 물리 모델과 검증](docs/models/gan_hemt_ko.md)
+[문서 목차](docs/README.ko.md)는 세 부분으로 나뉩니다.
+- **design/**: 프로젝트 설계와 계획 문서 01~08(개요, 아키텍처, 로드맵, 검증 계획, 기능 비교, AI 전략, 덱 형식, 언어 아키텍처)
+- **models/**: 물리 모델별 검증, 사용법, 한계(GaN HEMT, Fermi–Dirac, 과도·AC, 항복, 터널링, 공정, 3D)
+- **tools/**: 작업 도구(덱 트리아지)
 
 다이어그램은 [docs/diagrams/](docs/diagrams)의 `.excalidraw` 파일을 [excalidraw.com](https://excalidraw.com)에서 열어 편집할 수 있습니다.
 

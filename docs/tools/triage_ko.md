@@ -36,7 +36,7 @@ simtcad triage ./tcad_projects --run --jobs 4 --timeout 600 -o triage_out
 | RUN_SIMTCAD_WITH_CAVEAT | 근사 모델로 실행 가능(예: Lombardi 표면 이동도 미반영, Fermi 통계 대신 Boltzmann, 구조 파라미터를 찾지 못해 기본값 사용) |
 | UNSUPPORTED | 지원하지 않는 물리가 있거나 SimTCAD 실행이 실패함. 막는 특징, 필요한 라이선스 feature, 이유를 기록 |
 | HAVE_RESULT | 라이선스가 필요한 조건이지만 같은 조건의 commercial TCAD 결과(.plt)가 이미 있어 다시 돌릴 필요가 없음 |
-| STRUCTURE_ONLY | structure editor 구조 생성 노드. 소자 해석이 아니므로 라이선스 판단에서 제외 |
+| STRUCTURE_ONLY | structure editor 구조 | 라이선스 판단에서 제외 | 버린 게 아니라, 형상만 만드는 노드라서 SimTCAD가 소자 실행의 구조 입력으로 읽음 |
 
 중복 정리: 치환 후 덱이 완전히 같으면 대표 하나만 계산하고 나머지는 duplicate_of로 연결합니다. 숫자만 다른 덱(같은 물리, 다른 파라미터)은 physics_group으로 묶어 배치 크기를 기록합니다.
 
@@ -48,14 +48,16 @@ simtcad triage ./tcad_projects --run --jobs 4 --timeout 600 -o triage_out
 | 이동도: 일정, 도핑 의존(Caughey-Thomas), 고전기장 포화(Canali) | supported | |
 | 이동도: Lombardi/Enormal, IALMob, PhuMob 등 | approximated | 표면 산란 저하 미반영 |
 | SRH, Auger 재결합 | supported | 도핑/온도 의존 수명은 근사 |
-| 분극 전하, 이종계면 열전자 방출, 트랩(정상상태), 불완전 이온화, 쇼트키 접촉, AlGaN 몰분율 | supported (pending merge) | main의 GaN HEMT 작업이 추가 중. 병합 후 실행 가능 |
+| 분극 전하, 이종계면 열전자 방출, 트랩(정상상태), 불완전 이온화, 쇼트키 접촉, AlGaN 몰분율 | supported | [GaN HEMT](../models/gan_hemt_ko.md) 참고 |
 | Fermi-Dirac 통계, 밴드갭 축소 | approximated | Boltzmann, BGN 미반영 |
-| 과도 해석, AC 소신호 | unsupported | 로드맵 |
-| 충돌 이온화(항복), 밴드간 터널링, 게이트 터널링 | unsupported | 로드맵 |
-| 자기발열/Thermode, Hydrodynamic, 양자 보정, 광학, 방사선 | unsupported | 로드맵 |
-| 혼합모드 회로, 전류/전하 경계 전극 | unsupported | |
-| 3D | unsupported | 2D만 지원 |
-| 실제 process deck 공정 시뮬레이션 | unsupported | 공정은 단순 추상화만 있음 |
+| 과도 해석, 트랩 동역학, AC 소신호 | supported | [과도 해석](../models/transient_ko.md) 참고 |
+| 충돌 이온화(항복), 밴드간 터널링, 트랩 보조 터널링, 게이트 터널링 | supported | [항복](../models/breakdown_ko.md), [터널링](../models/tunneling_ko.md) 참고. 검증 상태는 모델별 문서에 있음 |
+| 자기발열 / 열 전극 | 개발 중 | 격자 열방정식은 구현됨. 전기-열 결합은 아직 미검증 |
+| 광생성 | 개발 중 | 태양전지·LED용 박막 광학과 광생성 |
+| Hydrodynamic 수송, 양자 보정, 방사선 효과 | unsupported | 로드맵 |
+| 혼합모드 회로, 전류/전하 경계 전극 | unsupported | 로드맵 (회로 결합은 DTCO 계획에 포함) |
+| 3D 소자 해석 | supported | [3D 솔버](../models/solver3d_ko.md) 참고. 3D 공정 시뮬레이션은 미지원 |
+| 공정 덱 공정 시뮬레이션 | 일부 지원 | 1D/2D 이온주입·확산·산화와 표준 공정 덱 일부([공정](../models/process_ko.md) 참고). 3D 공정과 식각·증착 형상은 미지원 |
 | structure editor 구조 | 판단 제외 | 소자 실행의 구조 입력으로만 사용 |
 
 GaN 판정: 분류는 GaN 기능을 supported로 봅니다. 다만 설치된 코드에 GaN 솔버가 없으면(병합 전) dry-run에서는 "변환 보류"로 표시하고, --run에서는 실행할 수 없으므로 UNSUPPORTED로 올립니다. 병합 후에는 자동으로 변환·실행됩니다.
@@ -83,7 +85,7 @@ GaN 판정: 분류는 GaN 기능을 supported로 봅니다. 다만 설치된 코
 
 ## 한계
 
-- 구조 변환은 템플릿 기반입니다. SimTCAD는 다이오드, 평면 MOSFET, (병합 후) 공핍형/p-GaN 게이트 HEMT 템플릿만 만들 수 있어서, 필드 플레이트나 리세스 같은 임의 형상은 템플릿으로 근사되거나 변환에 실패합니다.
+- 구조 변환은 템플릿 기반입니다. SimTCAD는 다이오드, 평면 MOSFET, 공핍형/p-GaN 게이트 HEMT 템플릿만 만들 수 있어서, 필드 플레이트나 리세스 같은 임의 형상은 템플릿으로 근사되거나 변환에 실패합니다.
 - 구조 파라미터(tox, Lg, 도핑)는 TCAD project 파라미터 이름과 구조 편집 파일의 define에서 추정합니다. 찾지 못하면 기본값을 쓰고 주의 표시를 붙입니다. 실제 형상과 다를 수 있으므로 보정 비교 결과를 확인하세요.
 - 여러 전극을 차례로 스윕하는 덱은 마지막 스윕만 재현하고 나머지는 최종 바이어스로 고정합니다.
 - 덱 문법 해석은 일반적인 블록 구조 기준입니다. Tcl 변수나 조건문으로 물리가 바뀌는 덱은 완전히 해석하지 못할 수 있고, 모르는 키워드는 보수적으로 근사로 처리합니다.

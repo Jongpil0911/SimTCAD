@@ -49,15 +49,17 @@ Duplicate handling: if decks are identical after substitution, only one represen
 | Mobility: constant, doping-dependent (Caughey–Thomas), high-field saturation (Canali) | supported | |
 | Mobility: Lombardi/Enormal, IALMob, PhuMob, etc. | approximated | Surface-scattering degradation not included |
 | SRH, Auger recombination | supported | Doping/temperature-dependent lifetimes are approximated |
-| Polarisation charge, heterointerface thermionic emission, traps (steady state), incomplete ionisation, Schottky contacts, AlGaN mole fraction | supported (pending merge) | Being added by the GaN HEMT work; runnable after the merge |
+| Polarisation charge, heterointerface thermionic emission, traps (steady state), incomplete ionisation, Schottky contacts, AlGaN mole fraction | supported | See [GaN HEMT](../models/gan_hemt.md) |
 | Fermi–Dirac statistics, band-gap narrowing | approximated | Boltzmann statistics, BGN not included |
-| Transient analysis, AC small signal | unsupported | Roadmap |
-| Impact ionisation (breakdown), band-to-band tunnelling, gate tunnelling | unsupported | Roadmap |
-| Self-heating/thermode, hydrodynamic, quantum corrections, optics, radiation | unsupported | Roadmap |
-| Mixed-mode circuits, current/charge boundary electrodes | unsupported | |
-| 3D | unsupported | Only 2D is supported |
-| Real process-deck process simulation | unsupported | Only a simple process abstraction exists |
-| Structure-editor structures | not judged | Used only as structure input of device runs |
+| Transient analysis, trap dynamics, AC small signal | supported | See [transient](../models/transient.md) |
+| Impact ionisation (breakdown), band-to-band tunnelling, trap-assisted tunnelling, gate tunnelling | supported | See [breakdown](../models/breakdown.md) and [tunnelling](../models/tunneling.md); validation status is given per model |
+| Self-heating / thermal electrodes | in development | Lattice heat equation implemented; electrothermal coupling not yet validated |
+| Optical generation | in development | Thin-film optics and optical generation for solar cells and LEDs |
+| Hydrodynamic transport, quantum corrections, radiation effects | unsupported | Roadmap |
+| Mixed-mode circuits, current/charge boundary electrodes | unsupported | Roadmap (circuit coupling is part of the planned DTCO flow) |
+| 3D device simulation | supported | See [3D solver](../models/solver3d.md); 3D process simulation is not supported |
+| Process-deck process simulation | partly supported | 1D/2D implant, diffusion and oxidation and a standard process-deck subset (see [process](../models/process.md)); 3D process and etch/deposition topography are not supported |
+| Structure-editor structures | excluded from the licence decision | Not dropped: these nodes only build geometry, which SimTCAD reads as the structure input of device runs |
 
 GaN decisions: the classification treats GaN features as supported. However, if the installed code has no GaN solver (before the merge), the dry run marks the run as "conversion deferred", and with `--run` it is promoted to UNSUPPORTED because it cannot be executed. After the merge, such runs are converted and executed automatically.
 
@@ -84,7 +86,7 @@ The scanner works independently of tcadctl. To use a tcadctl index, build a list
 
 ## Limitations
 
-- Structure conversion is template based. SimTCAD can only generate diode, planar MOSFET and (after the merge) depletion-mode/p-GaN gate HEMT templates, so arbitrary geometries such as field plates or recesses are either approximated by a template or fail conversion.
+- Structure conversion is template based. SimTCAD can only generate diode, planar MOSFET and depletion-mode/p-GaN gate HEMT templates, so arbitrary geometries such as field plates or recesses are either approximated by a template or fail conversion.
 - Structure parameters (tox, Lg, doping) are inferred from TCAD project parameter names and `define` statements in the structure input. If they are not found, defaults are used and a caveat is attached. They may differ from the real geometry, so check the calibration comparison.
 - For decks that sweep several electrodes in sequence, only the last sweep is reproduced; the others are fixed at their final bias.
 - Deck parsing assumes the usual block structure. Decks whose physics changes through Tcl variables or conditionals may not be parsed completely, and unknown keywords are treated conservatively as approximations.
