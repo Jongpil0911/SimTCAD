@@ -14,17 +14,17 @@
 Under static (DC) isothermal conditions ($T = 300\,\mathrm{K}$), the governing equations on the three-dimensional domain $\Omega = \Omega_{\mathrm{Si}} \cup \Omega_{\mathrm{Ox}} \subset \mathbb{R}^3$ are [Selberherr 1984]:
 
 1. **Poisson equation** ($\Omega_{\mathrm{Si}} \cup \Omega_{\mathrm{Ox}}$):
-$$
+```math
 -\nabla \cdot (\varepsilon \nabla \psi) = q (p - n + N_D^+ - N_A^-) \quad (\rho = 0 \text{ in the oxide})
-$$
+```
 2. **Electron and hole continuity equations** ($\Omega_{\mathrm{Si}}$):
-$$
+```math
 \nabla \cdot \mathbf{J}_n = q R(n, p), \qquad \nabla \cdot \mathbf{J}_p = -q R(n, p)
-$$
+```
 3. **Drift-diffusion current densities**:
-$$
+```math
 \mathbf{J}_n = q \mu_n (-n \nabla \psi + V_T \nabla n), \qquad \mathbf{J}_p = q \mu_p (-p \nabla \psi - V_T \nabla p), \qquad V_T = \frac{k_B T}{q}
-$$
+```
 
 The material models are shared with `simtcad.device.physics`:
 
@@ -40,30 +40,30 @@ The material models are shared with `simtcad.device.physics`:
 
 On the orthogonal tensor-product grid $(x_0, \dots, x_{n_x-1}) \times (y_0, \dots, y_{n_y-1}) \times (z_0, \dots, z_{n_z-1})$, the Voronoi dual control volume $\Omega_k$ of each node $k = (i_z n_y + i_y) n_x + i_x$ is the sum of $1/8$ of the volume of up to eight adjacent hexahedral cells $(c_z, c_y, c_x)$:
 
-$$
+```math
 |\Omega_k^{\mathrm{Si}}| = \sum_{c \in \mathcal{C}_{\mathrm{Si}}(k)} \frac{1}{8} \Delta x_c \Delta y_c \Delta z_c
-$$
+```
 
 ### 3.2 Edge areas along the three axes ($x, y, z$) and Scharfetter–Gummel fluxes
 
 Let $d_e$ be the length of the directed edge $e=(u,v)$ connecting neighbouring nodes $u$ and $v$, and let $A_e = \sum_{c \in \mathcal{C}(e)} \frac{1}{4} A_{\perp, c}$ be the perpendicular Voronoi cross-sectional area contributed by up to four cells sharing the edge. Then:
 
 - **Poisson flux**:
-$$
+```math
 F_{\psi, uv} = \frac{\sum_{c \in \mathcal{C}(e)} \frac{1}{4} \varepsilon_c A_{\perp, c}}{d_e} (\psi_u - \psi_v)
-$$
+```
 Because the permittivity $\varepsilon_c$ is summed with cell weights at the silicon/oxide interface, continuity of the normal electric flux density ($\varepsilon \mathbf{E} \cdot \mathbf{n}$) is preserved exactly without a separate interface condition.
 
 - **3D Scharfetter–Gummel current fluxes** [Scharfetter & Gummel 1969]:
-$$
+```math
 \Delta_{uv} = \frac{\psi_v - \psi_u}{V_T}, \qquad B(x) = \frac{x}{e^x - 1}
-$$
-$$
+```
+```math
 I_{n, uv} = \frac{A_e^{\mathrm{Si}} q D_{n, e}}{d_e} \left[ B(\Delta_{uv}) n_v - B(-\Delta_{uv}) n_u \right]
-$$
-$$
+```
+```math
 I_{p, uv} = \frac{A_e^{\mathrm{Si}} q D_{p, e}}{d_e} \left[ B(\Delta_{uv}) p_u - B(-\Delta_{uv}) p_v \right]
-$$
+```
 Unlike the 2D solver, $A_e^{\mathrm{Si}}$ is a real cross-sectional area ($\mathrm{cm}^2$), so $I_{n,uv}$ and $I_{p,uv}$ are directly in amperes ($\mathrm{A}$).
 
 ---
@@ -72,9 +72,9 @@ Unlike the 2D solver, $A_e^{\mathrm{Si}}$ is a real cross-sectional area ($\math
 
 The exact sparse analytic Jacobian $J = \partial \mathbf{F}/\partial \mathbf{x}$ is assembled for the unknown vector $\mathbf{x} = (\psi / V_T,\; n / N_{\mathrm{scale}},\; p / N_{\mathrm{scale}})^T$. To keep the residual and the Jacobian condition number $O(1)$ independently of the three-dimensional domain size ($W$), the following non-dimensional scaling is applied:
 
-$$
+```math
 s_{\mathrm{pois}} = \frac{1}{q N_{\mathrm{scale}} \Omega_{\mathrm{ref}}}, \qquad s_{\mathrm{cont}} = \frac{1}{q D_{\mathrm{ref}} N_{\mathrm{scale}} L_{\mathrm{ref}}}, \qquad L_{\mathrm{ref}} = \mathrm{median}\!\left(\frac{A_e^{\mathrm{Si}}}{d_e}\right)
-$$
+```
 
 **Bank–Rose logarithmic damping** [Bank & Rose 1981] is applied to large potential updates ($|\Delta \psi|/V_T > 6$), and if a bias step does not converge, continuation is performed by recursive midpoint subdivision (adaptive step halving).
 

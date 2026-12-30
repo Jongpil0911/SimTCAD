@@ -12,9 +12,13 @@
 
 포물선형 에너지 밴드를 가정하면 열평형 및 준평형 상태에서 전자·정공 농도는 차수 $j = 1/2$ 완전 Fermi–Dirac 적분으로 주어집니다(Blakemore 1982):
 
-$$n = N_c F_{1/2}(\eta_n), \qquad p = N_v F_{1/2}(\eta_p)$$
+```math
+n = N_c F_{1/2}(\eta_n), \qquad p = N_v F_{1/2}(\eta_p)
+```
 
-$$F_j(\eta) = \frac{1}{\Gamma(j+1)} \int_0^\infty \frac{x^j}{1 + \exp(x - \eta)} \, dx, \qquad \frac{dF_{1/2}(\eta)}{d\eta} = F_{-1/2}(\eta)$$
+```math
+F_j(\eta) = \frac{1}{\Gamma(j+1)} \int_0^\infty \frac{x^j}{1 + \exp(x - \eta)} \, dx, \qquad \frac{dF_{1/2}(\eta)}{d\eta} = F_{-1/2}(\eta)
+```
 
 여기서 환산 준페르미 준위는 $\eta_n = (E_{Fn} - E_c)/(k_B T) = (\psi - E_{c0} - \phi_n)/V_T$, $\eta_p = (E_v - E_{Fp})/(k_B T) = (E_{v0} - \psi + \phi_p)/V_T$입니다. 비축퇴 극한($\eta \ll -1$)에서는 $F_{1/2}(\eta) \to e^\eta$로 Maxwell–Boltzmann 통계에 정확히 수렴합니다. 반대로 고농도 도핑($N_D \gtrsim N_c$)이나 AlGaN/GaN 2DEG 채널($N_c \approx 2.24\times 10^{18}\,\mathrm{cm}^{-3}$)에서는 $\eta > 0$인 강축퇴 영역에 도달하여 파울리 배타 원리에 의해 $F_{1/2}(\eta) \ll e^\eta$가 됩니다.
 
@@ -22,9 +26,13 @@ $$F_j(\eta) = \frac{1}{\Gamma(j+1)} \int_0^\infty \frac{x^j}{1 + \exp(x - \eta)}
 
 준페르미 준위 구배로부터 드리프트–확산 전류밀도를 전개하면(Landsberg 1952; Kroemer 1978):
 
-$$\mathbf{J}_n = -q \mu_n n \nabla \phi_n = q \mu_n n \nabla(\psi - E_{c0}) - q D_n \nabla n$$
+```math
+\mathbf{J}_n = -q \mu_n n \nabla \phi_n = q \mu_n n \nabla(\psi - E_{c0}) - q D_n \nabla n
+```
 
-$$\frac{D_n}{\mu_n V_T} = g_n(\eta_n) \equiv \frac{F_{1/2}(\eta_n)}{F_{-1/2}(\eta_n)} \ge 1$$
+```math
+\frac{D_n}{\mu_n V_T} = g_n(\eta_n) \equiv \frac{F_{1/2}(\eta_n)}{F_{-1/2}(\eta_n)} \ge 1
+```
 
 비축퇴 영역에서는 $g_n \to 1$이지만, 강축퇴 영역에서는 $g_n(\eta_n) \approx \frac{2}{3}\eta_n$으로 확산계수가 크게 증가합니다.
 
@@ -32,17 +40,27 @@ $$\frac{D_n}{\mu_n V_T} = g_n(\eta_n) \equiv \frac{F_{1/2}(\eta_n)}{F_{-1/2}(\et
 
 축퇴 영역 및 이종접합($\Delta E_c \ne 0$, $N_{c,u} \ne N_{c,v}$)에서도 열평형 영전류(exact equilibrium preservation)와 일반화 아인슈타인 확산 극한을 동시에 만족시키기 위해 축퇴 인자(degeneracy/activity factor) $\gamma$를 도입합니다(Lundstrom & Schuelke 1983; Bessemoulin-Chatard 2012; Koprucki & Gärtner 2013):
 
-$$\gamma_n(\eta_n) = \frac{F_{1/2}(\eta_n)}{e^{\eta_n}} \in (0, 1], \qquad \ln \gamma_n(n) = \ln\!\left(\frac{n}{N_c}\right) - F_{1/2}^{-1}\!\left(\frac{n}{N_c}\right)$$
+```math
+\gamma_n(\eta_n) = \frac{F_{1/2}(\eta_n)}{e^{\eta_n}} \in (0, 1], \qquad \ln \gamma_n(n) = \ln\!\left(\frac{n}{N_c}\right) - F_{1/2}^{-1}\!\left(\frac{n}{N_c}\right)
+```
 
-$$\frac{d(\ln\gamma_n)}{dn} = \frac{1 - g_n(\eta_n)}{n} \le 0$$
+```math
+\frac{d(\ln\gamma_n)}{dn} = \frac{1 - g_n(\eta_n)}{n} \le 0
+```
 
 임의의 반도체 에지 $(u, v)$에서 수정 Scharfetter–Gummel 인자 $\delta_n^{\mathrm{FD}}, \delta_p^{\mathrm{FD}}$는 다음과 같습니다:
 
-$$\delta_n^{\mathrm{FD}} = \frac{\psi_v - \psi_u + \Delta V_{n,e}}{V_T} + \ln\gamma_n(n_v) - \ln\gamma_n(n_u)$$
+```math
+\delta_n^{\mathrm{FD}} = \frac{\psi_v - \psi_u + \Delta V_{n,e}}{V_T} + \ln\gamma_n(n_v) - \ln\gamma_n(n_u)
+```
 
-$$\delta_p^{\mathrm{FD}} = \frac{\psi_v - \psi_u + \Delta V_{p,e}}{V_T} - \bigl(\ln\gamma_p(p_v) - \ln\gamma_p(p_u)\bigr)$$
+```math
+\delta_p^{\mathrm{FD}} = \frac{\psi_v - \psi_u + \Delta V_{p,e}}{V_T} - \bigl(\ln\gamma_p(p_v) - \ln\gamma_p(p_u)\bigr)
+```
 
-$$I_{n,uv} = \frac{w_e q \mu_{n,e} V_T}{d_e}\Bigl[B(\delta_n^{\mathrm{FD}})\,n_v - B(-\delta_n^{\mathrm{FD}})\,n_u\Bigr], \qquad I_{p,uv} = \frac{w_e q \mu_{p,e} V_T}{d_e}\Bigl[B(\delta_p^{\mathrm{FD}})\,p_u - B(-\delta_p^{\mathrm{FD}})\,p_v\Bigr]$$
+```math
+I_{n,uv} = \frac{w_e q \mu_{n,e} V_T}{d_e}\Bigl[B(\delta_n^{\mathrm{FD}})\,n_v - B(-\delta_n^{\mathrm{FD}})\,n_u\Bigr], \qquad I_{p,uv} = \frac{w_e q \mu_{p,e} V_T}{d_e}\Bigl[B(\delta_p^{\mathrm{FD}})\,p_u - B(-\delta_p^{\mathrm{FD}})\,p_v\Bigr]
+```
 
 - **열평형 보존:** 평형 시 $\delta_n^{\mathrm{FD}} = \ln(n_v/n_u)$가 항등적으로 성립하므로 이종접합 강축퇴 조건에서도 $I_{n,uv} = 0$이 정확히 유지됩니다.
 - **연속 극한:** $d_e \to 0$ 전개 시 $\nabla(\ln\gamma_n) = (1 - g_n)\nabla n / n$ 항이 정확히 $D_n = \mu_n V_T g_n(\eta_n)$을 재현합니다.
@@ -52,7 +70,9 @@ $$I_{n,uv} = \frac{w_e q \mu_{n,e} V_T}{d_e}\Bigl[B(\delta_n^{\mathrm{FD}})\,n_v
 
 - **오믹 접촉 경계조건:** 각 반도체 노드에서 스칼라 Newton 반복으로 $N_v F_{1/2}(\eta_p) - N_c F_{1/2}(\eta_n) + N_D^+(\eta_n) - N_A^-(\eta_p) = 0$을 풀어 정확한 전하 중성 $(\psi_{\mathrm{eq}}, n_{\mathrm{eq}}, p_{\mathrm{eq}})$을 계산합니다.
 - **불완전 이온화(Blakemore 1962):** 도너/억셉터 점유율을 $\eta_n = F_{1/2}^{-1}(n/N_c)$에 직접 결합하여 오버플로 없는 시그모이드 형태로 평가합니다:
-  $$N_D^+ = \frac{N_D}{1 + g_D \exp(\eta_n + E_D / V_T)}, \qquad N_A^- = \frac{N_A}{1 + g_A \exp(\eta_p + E_A / V_T)}$$
+  ```math
+  N_D^+ = \frac{N_D}{1 + g_D \exp(\eta_n + E_D / V_T)}, \qquad N_A^- = \frac{N_A}{1 + g_A \exp(\eta_p + E_A / V_T)}
+  ```
 - **SRH·Auger 재결합:** 축퇴 질량작용 법칙 $n_0 p_0 = \gamma_n \gamma_p n_i^2$를 반영하여 $R_{\mathrm{SRH}} \propto (np - \gamma_n \gamma_p n_i^2)$로 구현함으로써 강축퇴 영역의 열평형에서도 $R = 0$이 정확히 성립합니다.
 
 ---

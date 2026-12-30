@@ -12,12 +12,18 @@ SimTCAD 공정 시뮬레이션 모듈은 상용 TCAD 공정 시뮬레이터(comm
 
 #### (1) Gaussian 및 Pearson Type IV 수직 프로파일
 - **Gaussian 모델**:
-  $$C(z) = \frac{Q}{sqrt{2pi},Delta R_p}exp!left[-\frac{(z - R_p)^2}{2Delta R_p^2}
-ight]$$
+  ```math
+  C(z) = \frac{Q}{sqrt{2pi},Delta R_p}exp!left[-\frac{(z - R_p)^2}{2Delta R_p^2}
+  ight]
+  ```
 - **Pearson Type IV 모델** (Hofker 1975; Selberherr 1984 Eq. 2.2-15):
   비대칭도(skewness, $gamma_1$)와 첨도(kurtosis, $\beta_2$)를 반영하여 다음 미분방정식의 해석적 로그 밀도를 수치 정규화하여 도즈 $Q = int C(z),dz$를 보존합니다.
-  $$\frac{dh}{du} = \frac{(u - a),h}{b_0 + b_1 u + b_2 u^2}, qquad u = z - R_p$$
-  $$A = 10\beta_2 - 12gamma_1^2 - 18, quad a = b_1 = -\frac{gamma_1 sigma (\beta_2 + 3)}{A}, quad b_2 = -\frac{2\beta_2 - 3gamma_1^2 - 6}{A}, quad b_0 = -\frac{sigma^2 (4\beta_2 - 3gamma_1^2)}{A}$$
+  ```math
+  \frac{dh}{du} = \frac{(u - a),h}{b_0 + b_1 u + b_2 u^2}, qquad u = z - R_p
+  ```
+  ```math
+  A = 10\beta_2 - 12gamma_1^2 - 18, quad a = b_1 = -\frac{gamma_1 sigma (\beta_2 + 3)}{A}, quad b_2 = -\frac{2\beta_2 - 3gamma_1^2 - 6}{A}, quad b_0 = -\frac{sigma^2 (4\beta_2 - 3gamma_1^2)}{A}
+  ```
   Pearson IV 존재 영역($0 < kappa < 1$)은 $\beta_2 > \frac{39gamma_1^2 + 48 + 6(gamma_1^2+4)^{3/2}}{32}$ 조건으로 보증합니다.
 
 #### (2) 지원 불순물 모멘트 테이블 (5–200 keV, Si)
@@ -27,30 +33,38 @@ ight]$$
 
 #### (3) Tilt 각도, Screen Oxide Stopping, 2D 마스크 측면 Straggle
 - **Tilt 각도 $\theta$**:
-  $$R_{p,mathrm{eff}} = R_p cos\theta, qquad Delta R_{p,mathrm{eff}} = sqrt{(Delta R_p cos\theta)^2 + (Delta R_perp sin\theta)^2}$$
+  ```math
+  R_{p,mathrm{eff}} = R_p cos\theta, qquad Delta R_{p,mathrm{eff}} = sqrt{(Delta R_p cos\theta)^2 + (Delta R_perp sin\theta)^2}
+  ```
 - **Screen Oxide Stopping**: 산화막 두께 $t_{mathrm{ox}}$에 대해 등가 실리콘 두께 $z_{mathrm{ox,eff}} = t_{mathrm{ox}} cdot (R_p^{mathrm{Si}} / R_p^{mathrm{SiO}_2})$만큼 프로파일을 이동시켜 산화막 내 정지 이온을 반영합니다 (B/BF2: 1.07, P: 1.15, As: 1.12).
 - **2D 마스크 측면 Straggle** (Furukawa, Matsumura & Ishiwara 1972):
   개구부 $[x_L, x_R]$에 대해
-  $$C(x,z) = C_{mathrm{1D}}(z)cdot\frac{1}{2}left[operatorname{erf}!left(\frac{x - x_L}{sqrt{2}Delta R_perp}
-ight) - operatorname{erf}!left(\frac{x - x_R}{sqrt{2}Delta R_perp}
-ight)
-ight]$$
+  ```math
+  C(x,z) = C_{mathrm{1D}}(z)cdot\frac{1}{2}left[operatorname{erf}!left(\frac{x - x_L}{sqrt{2}Delta R_perp}
+  ight) - operatorname{erf}!left(\frac{x - x_R}{sqrt{2}Delta R_perp}
+  ight)
+  ight]
+  ```
 
 ---
 
 ### 1.2 확산 및 열처리 (Diffusion / Anneal — `simtcad.fab.diffusion`)
 
 #### (1) 지배 방정식 및 음함수 시간 적분
-$$\frac{partial C}{partial t} = 
+```math
+\frac{partial C}{partial t} =
 abla cdot \big(D(C, T),
-abla C\big)$$
+abla C\big)
+```
 - **1D**: 유한체적(FVM) 이산화 + **Crank–Nicolson ($\theta=0.5$)** 또는 **BDF1 ($\theta=1.0$)**, `scipy.linalg.solve_banded` 삼중대각 직접 해법 ($O(N)$).
 - **2D**: 구조화 직사각 격자 FVM + 희소 행렬 음함수 해법 (`scipy.sparse.linalg.spsolve`).
 
 #### (2) Fair의 Vacancy-Charge-State 확산 계수 모델 (Fair 1981; Plummer 2000 Table 7.1)
 공정 온도에서의 진성 캐리어 농도 (Morin & Maita 1954):
-$$n_i(T) = 3.87 \times 10^{16},T^{3/2}exp!left(-\frac{0.605,mathrm{eV}}{k_B T}
-ight);[mathrm{cm}^{-3}]$$
+```math
+n_i(T) = 3.87 \times 10^{16},T^{3/2}exp!left(-\frac{0.605,mathrm{eV}}{k_B T}
+ight);[mathrm{cm}^{-3}]
+```
 국소 전하 중성 조건 $n = \frac{1}{2}left[(N_D - N_A) + sqrt{(N_D - N_A)^2 + 4n_i^2}
 ight]$, $p = n_i^2 / n$과 내장 전기장 증강 인자 $h = 1 + \frac{|C|}{sqrt{C^2 + 4n_i^2}}$을 포함합니다.
 
@@ -70,8 +84,10 @@ ight]$, $p = n_i^2 / n$과 내장 전기장 증강 인자 $h = 1 + \frac{|C|}{sq
 ### 1.3 열산화 (Thermal Oxidation — `simtcad.fab.oxidation`)
 
 **Deal–Grove (1965)** 모델에 건식 산화 박막 보정항 **Massoud, Plummer & Irene (1985)**을 결합했습니다.
-$$\frac{dx_{mathrm{ox}}}{dt} = \frac{B}{2x_{mathrm{ox}} + A} + C_2 exp!left(-\frac{x_{mathrm{ox}}}{L_2}
-ight)$$
+```math
+\frac{dx_{mathrm{ox}}}{dt} = \frac{B}{2x_{mathrm{ox}} + A} + C_2 exp!left(-\frac{x_{mathrm{ox}}}{L_2}
+ight)
+```
 - **건식 $mathrm{O}_2$ ($langle 100 
 angle$)**: $B = 772exp(-1.23/k_B T);mumathrm{m}^2/mathrm{hr}$, $B/A = 3.71\times 10^6exp(-2.00/k_B T);mumathrm{m}/mathrm{hr}$, Massoud $C_2 = 2.694\times 10^8exp(-2.35/k_B T);mumathrm{m}/mathrm{hr}$, $L_2 = 7.0;mathrm{nm}$.
 - **습식 $mathrm{O}_2$ ($langle 100 
@@ -88,8 +104,10 @@ angle$ 결정면**: 선형 상수 $B/A$에 $1.68\times$ 보정 적용.
 - **전기적 활성화**: Trumbore (1960) / Solmi (2001) 고용한계 $C_{mathrm{sol}}(T)$ 클리핑.
 - **접합 깊이 $x_j$**: 순 도핑 $N_D(z) - N_A(z) = 0$ 선형 보간 영점 추출.
 - **면저항 $R_s$ [$Omega/square$]**: Masetti, Severi & Solmi (1983) 300 K 실리콘 이동도 $mu(N_{mathrm{tot}})$를 적분:
-  $$R_s = left[int_0^{x_j} q,mu(N_{mathrm{tot}}(z)),|N_{mathrm{active}}(z)|,dz
-ight]^{-1}$$
+  ```math
+  R_s = left[int_0^{x_j} q,mu(N_{mathrm{tot}}(z)),|N_{mathrm{active}}(z)|,dz
+  ight]^{-1}
+  ```
 
 ---
 

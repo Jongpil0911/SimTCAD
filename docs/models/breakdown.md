@@ -19,15 +19,15 @@ Units: driving force `F` and field `E` in V/cm, ionisation coefficient `α` in c
 
 Each impact-ionisation event creates one electron-hole pair. The local generation rate is
 
-$$
+```math
 G_{ii}=s\,\frac{\alpha_n(F_n)\,|\mathbf J_n|+\alpha_p(F_p)\,|\mathbf J_p|}{q},\qquad s\in[0,1]
-$$
+```
 
 where `s` is a continuation factor (`scale`, default 1) that scales the generation term. The steady-state continuity equations are
 
-$$
+```math
 \nabla\cdot\mathbf J_n=-q\,(G_{ii}-R),\qquad \nabla\cdot\mathbf J_p=+q\,(G_{ii}-R)
-$$
+```
 
 where `R` is SRH and Auger recombination. Electrons and holes are generated in equal numbers, so the total charge is conserved.
 
@@ -39,9 +39,9 @@ Because of the hole switching point of the van Overstraeten–de Man model and t
 
 ### 2.1 Chynoweth form [1]
 
-$$
+```math
 \alpha_{n,p}(F)=a_{n,p}\exp\left(-\frac{b_{n,p}}{F}\right)
-$$
+```
 
 This empirical expression describes, with an exponential function, the probability that a high-energy carrier gains the ionisation threshold energy. `1/a` corresponds to the mean distance between ionising collisions at high field, and `b` to a characteristic field given by the threshold energy divided by the carrier mean free path. The SimTCAD `chynoweth` model uses the 300 K coefficients of van Overstraeten–de Man below without temperature correction. It does not use separate coefficient values from the original Chynoweth 1958 paper.
 
@@ -49,11 +49,11 @@ This empirical expression describes, with an exponential function, the probabili
 
 A phonon temperature factor is applied to piecewise Chynoweth expressions.
 
-$$
+```math
 \alpha(F,T)=\gamma(T)\,a(F)\,\exp\left(-\frac{\gamma(T)\,b(F)}{F}\right),
 \qquad
 \gamma(T)=\frac{\tanh\!\left(\hbar\omega_{op}/2k_BT_0\right)}{\tanh\!\left(\hbar\omega_{op}/2k_BT\right)}
-$$
+```
 
 `ℏω_op = 0.063 eV`, `T₀ = 300 K`. As the temperature rises, the optical-phonon occupation increases, the carrier mean free path decreases and `γ > 1`, so the ionisation coefficient decreases in the high-field region [4]. For holes, the low-field coefficients (`F < E₀`) and high-field coefficients (`F ≥ E₀`) switch at the transition field `E₀ = 4×10⁵ V/cm`. At the switching point the two hole coefficients differ by less than 2%, but the slope is discontinuous. The switch is decided by `F` itself, not by `γF`.
 
@@ -69,9 +69,9 @@ Outside the measured range, the expression of the nearest interval is extrapolat
 
 The implemented general form is
 
-$$
+```math
 \alpha(F,T)=a\,[1+c(T-T_0)]\,F^{\gamma}\exp\left\{-\left[\frac{b\,[1+d(T-T_0)]}{F}\right]^{\delta}\right\},\qquad T_0=300\ \text{K}
-$$
+```
 
 The Si defaults are `γ = 1` and `δ = 2` for both electrons and holes. At higher temperature, the increase of `b` outweighs the increase of `a`, so the ionisation rate near breakdown decreases.
 
@@ -86,9 +86,9 @@ These values were checked against a table reproduced in the published literature
 
 This is the default GaN model. It uses the Chynoweth-form coefficients corresponding to Eqs. (3) and (6) of the original paper.
 
-$$
+```math
 \alpha(F,T)=a\,[1+c_T(T-T_0)]\,\exp\left\{-\frac{b\,[1+d_T(T-T_0)]}{F}\right\},\qquad T_0=298\ \text{K}
-$$
+```
 
 | Carrier | a (cm⁻¹) | b (V/cm) | c_T (K⁻¹) | d_T (K⁻¹) |
 |---|---|---|---|---|
@@ -117,10 +117,10 @@ If `material` is `GaN`, Ji 2019 is selected when `name="ji"`, and Cao 2021 for a
 
 With Boltzmann statistics, `J_n = -q μ_n n ∇φ_n` and `J_p = -q μ_p p ∇φ_p`. The quasi-Fermi gradient is directly linked to the carrier transport flux, so in thermal equilibrium, where diffusion and drift cancel, the driving force is zero even if the electric field is large. On a grid edge it is computed as
 
-$$
+```math
 F_n=\frac{1}{d}\left|\Delta\psi+\Delta V_n-V_T\ln\frac{n_v}{n_u}\right|,\qquad
 F_p=\frac{1}{d}\left|\Delta\psi+\Delta V_p+V_T\ln\frac{p_v}{p_u}\right|
-$$
+```
 
 `ΔV_n` and `ΔV_p` correspond to band-edge changes at heterojunctions. `electric_field` is `|Δψ+ΔV_{n,p}|/d`, i.e. the same expression without the logarithmic terms. In both cases the component parallel to the edge is used.
 
@@ -132,19 +132,19 @@ The general post-processing functions for ionisation integrals (`ionization_inte
 
 If electrons enter at `x=0` and holes at `x=W`, the electron and hole ionisation integrals are [7]
 
-$$
+```math
 I_n=\int_0^W \alpha_n(x)\exp\left[-\int_0^x(\alpha_n-\alpha_p)\,dx'\right]dx,
-$$
+```
 
-$$
+```math
 I_p=\int_0^W \alpha_p(x)\exp\left[-\int_x^W(\alpha_p-\alpha_n)\,dx'\right]dx.
-$$
+```
 
 From the steady-state current relations, `1-I_p = (1-I_n)\exp[\int_0^W(\alpha_n-\alpha_p)dx]`, so both integrals reach 1 simultaneously. If `α_n=α_p=α`, they reduce to `I=\int α\,dx`. The criterion and the multiplication factor are
 
-$$
+```math
 I=\max(I_n,|I_p|)=1\quad(\text{breakdown}),\qquad M_n=\frac{1}{1-I_n}\quad(I_n<1)
-$$
+```
 
 The cumulative and outer integrals use the trapezoidal rule, and the exponents are clamped at ±700. The two values may differ slightly because of numerical error.
 
@@ -154,11 +154,11 @@ In two dimensions, either axis-parallel grid lines are used, or field lines are 
 
 In the depletion approximation of an abrupt p⁺/n junction,
 
-$$
+```math
 E_m=\sqrt{\frac{2qN_{eff}(V+V_{bi})}{\varepsilon}},\qquad
 W=\frac{2(V+V_{bi})}{E_m},\qquad
 E(x)=E_m\left(1-\frac{x}{W}\right)
-$$
+```
 
 and `I(V)=1` is solved with Brent's method for this triangular field. `N_{eff}=N_DN_A/(N_D+N_A)`, or `N_{eff}=N_D` for a one-sided junction. This calculation does not depend on the device mesh and is used to separate differences between coefficient models from discretisation errors.
 
@@ -180,9 +180,9 @@ The BV from the compliance criterion depends on the chosen `compliance`. The sec
 
 The sweep follows the load line of an external series resistor `R`.
 
-$$
+```math
 V_a=V+\operatorname{sgn}(V_{a,stop})\,R\,|I(V)|
-$$
+```
 
 At each external voltage `V_a`, the terminal voltage `V` is found by the secant method with at most 40 iterations. In two dimensions, the unit of `R` is Ω·cm. Even when the current rises sharply, the voltage drop is taken by the resistor, so the nearly vertical breakdown knee can be passed. Because this is an outer iteration rather than a single coupled system of device, solver and resistor, the iteration can fail for large resistances or abrupt current changes.
 
@@ -245,9 +245,9 @@ Si abrupt-junction breakdown voltages are **unvalidated**: with the default lite
 
 The ionisation integral was computed for a one-sided junction with a triangular field, `ε_r=8.9` and `V_bi=3.2 V`. The reference temperature is 298 K, and the results are compared with Eq. (9) of Cao 2021.
 
-$$
+```math
 BV_{Cao}(298\ \text{K})=1.477\times10^{15}\,N_D^{-0.746}\ \text{V}
-$$
+```
 
 | N_D (cm⁻³) | Cao integral (V) | Maximum field (MV/cm) | Cao Eq. (9) (V) | Cao error | Ji integral (V) | Ji error | Cao 398 K (V) | Temperature coefficient (%/K) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|

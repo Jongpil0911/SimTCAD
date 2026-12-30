@@ -17,9 +17,15 @@ SimTCAD is designed as four layers: **AI design agent layer → workflow/deck la
 
 In the semiconductor region $\Omega_{\text{Si}}$, the electrostatic potential $\psi$, electron density $n$ and hole density $p$ satisfy the coupled nonlinear PDE system
 
-$$-\nabla \cdot (\varepsilon_{\text{Si}} \nabla \psi) = q (p - n + N_D - N_A)$$
-$$\nabla \cdot \mathbf{J}_n = q R(n, p), \qquad \mathbf{J}_n = -q \mu_n n \nabla \psi + q D_n \nabla n$$
-$$\nabla \cdot \mathbf{J}_p = -q R(n, p), \qquad \mathbf{J}_p = -q \mu_p p \nabla \psi - q D_p \nabla p$$
+```math
+-\nabla \cdot (\varepsilon_{\text{Si}} \nabla \psi) = q (p - n + N_D - N_A)
+```
+```math
+\nabla \cdot \mathbf{J}_n = q R(n, p), \qquad \mathbf{J}_n = -q \mu_n n \nabla \psi + q D_n \nabla n
+```
+```math
+\nabla \cdot \mathbf{J}_p = -q R(n, p), \qquad \mathbf{J}_p = -q \mu_p p \nabla \psi - q D_p \nabla p
+```
 
 In the insulator region $\Omega_{\text{ox}}$ ($\text{SiO}_2$) there are no free carriers, so only the Laplace/Poisson equation $-\nabla \cdot (\varepsilon_{\text{ox}} \nabla \psi) = 0$ is solved. At $\text{Si}/\text{SiO}_2$ interface nodes the Voronoi control volume is integrated separately over the lower $\text{Si}$ cell and the upper $\text{SiO}_2$ cell, so that continuity of the normal electric displacement ($\varepsilon_{\text{Si}} E_{\perp,\text{Si}} = \varepsilon_{\text{ox}} E_{\perp,\text{ox}}$) is satisfied exactly without additional approximation.
 
@@ -27,8 +33,12 @@ In the insulator region $\Omega_{\text{ox}}$ ($\text{SiO}_2$) there are no free 
 
 For an edge between neighbouring nodes $i$ and $j$ with length $d_{ij}$, Voronoi dual-edge width in silicon $w_{ij}^{\text{Si}}$ and normalised potential difference $\Delta \tilde{\psi}_{ij} = (\psi_j - \psi_i)/V_T$, the Bernoulli function $B(x) = x/(e^x - 1)$ gives
 
-$$I_{n, i\to j} = w_{ij}^{\text{Si}} \frac{q D_{n,ij}}{d_{ij}} \big[ B(\Delta \tilde{\psi}_{ij}) n_j - B(-\Delta \tilde{\psi}_{ij}) n_i \big]$$
-$$I_{p, i\to j} = w_{ij}^{\text{Si}} \frac{q D_{p,ij}}{d_{ij}} \big[ B(\Delta \tilde{\psi}_{ij}) p_i - B(-\Delta \tilde{\psi}_{ij}) p_j \big]$$
+```math
+I_{n, i\to j} = w_{ij}^{\text{Si}} \frac{q D_{n,ij}}{d_{ij}} \big[ B(\Delta \tilde{\psi}_{ij}) n_j - B(-\Delta \tilde{\psi}_{ij}) n_i \big]
+```
+```math
+I_{p, i\to j} = w_{ij}^{\text{Si}} \frac{q D_{p,ij}}{d_{ij}} \big[ B(\Delta \tilde{\psi}_{ij}) p_i - B(-\Delta \tilde{\psi}_{ij}) p_j \big]
+```
 
 This discretisation prevents numerical oscillations even for steep potential gradients in depletion layers, and conserves the sum of currents flowing into all contacts, $\sum_c I_c = 0$, to floating-point precision ($\sim 10^{-15}\,\text{A/cm}$).
 

@@ -14,11 +14,17 @@ The SimTCAD process simulation module is an Apache-2.0 clean-room implementation
 #### (1) Gaussian and Pearson Type IV vertical profiles
 
 - **Gaussian model**:
-  $$C(z) = \frac{Q}{\sqrt{2\pi}\,\Delta R_p}\exp\!\left[-\frac{(z - R_p)^2}{2\Delta R_p^2}\right]$$
+  ```math
+  C(z) = \frac{Q}{\sqrt{2\pi}\,\Delta R_p}\exp\!\left[-\frac{(z - R_p)^2}{2\Delta R_p^2}\right]
+  ```
 - **Pearson Type IV model** (Hofker 1975; Selberherr 1984, Eq. 2.2-15):
   The skewness $\gamma_1$ and kurtosis $\beta_2$ are included by numerically normalising the analytic log-density of the following differential equation so that the dose $Q = \int C(z)\,dz$ is conserved.
-  $$\frac{dh}{du} = \frac{(u - a)\,h}{b_0 + b_1 u + b_2 u^2}, \qquad u = z - R_p$$
-  $$A = 10\beta_2 - 12\gamma_1^2 - 18, \quad a = b_1 = -\frac{\gamma_1 \sigma (\beta_2 + 3)}{A}, \quad b_2 = -\frac{2\beta_2 - 3\gamma_1^2 - 6}{A}, \quad b_0 = -\frac{\sigma^2 (4\beta_2 - 3\gamma_1^2)}{A}$$
+  ```math
+  \frac{dh}{du} = \frac{(u - a)\,h}{b_0 + b_1 u + b_2 u^2}, \qquad u = z - R_p
+  ```
+  ```math
+  A = 10\beta_2 - 12\gamma_1^2 - 18, \quad a = b_1 = -\frac{\gamma_1 \sigma (\beta_2 + 3)}{A}, \quad b_2 = -\frac{2\beta_2 - 3\gamma_1^2 - 6}{A}, \quad b_0 = -\frac{\sigma^2 (4\beta_2 - 3\gamma_1^2)}{A}
+  ```
   The Pearson IV existence region ($0 < \kappa < 1$) is guaranteed by the condition $\beta_2 > \frac{39\gamma_1^2 + 48 + 6(\gamma_1^2+4)^{3/2}}{32}$.
 
 #### (2) Supported impurity moment tables (5–200 keV, Si)
@@ -30,11 +36,15 @@ The SimTCAD process simulation module is an Apache-2.0 clean-room implementation
 #### (3) Tilt angle, screen-oxide stopping and 2D lateral mask straggle
 
 - **Tilt angle $\theta$**:
-  $$R_{p,\mathrm{eff}} = R_p \cos\theta, \qquad \Delta R_{p,\mathrm{eff}} = \sqrt{(\Delta R_p \cos\theta)^2 + (\Delta R_\perp \sin\theta)^2}$$
+  ```math
+  R_{p,\mathrm{eff}} = R_p \cos\theta, \qquad \Delta R_{p,\mathrm{eff}} = \sqrt{(\Delta R_p \cos\theta)^2 + (\Delta R_\perp \sin\theta)^2}
+  ```
 - **Screen-oxide stopping**: for an oxide thickness $t_{\mathrm{ox}}$, the profile is shifted by the equivalent silicon thickness $z_{\mathrm{ox,eff}} = t_{\mathrm{ox}} \cdot (R_p^{\mathrm{Si}} / R_p^{\mathrm{SiO}_2})$ to account for ions stopped in the oxide (B/BF2: 1.07, P: 1.15, As: 1.12).
 - **2D lateral mask straggle** (Furukawa, Matsumura & Ishiwara 1972):
   for an opening $[x_L, x_R]$,
-  $$C(x,z) = C_{\mathrm{1D}}(z)\cdot\frac{1}{2}\left[\operatorname{erf}\!\left(\frac{x - x_L}{\sqrt{2}\Delta R_\perp}\right) - \operatorname{erf}\!\left(\frac{x - x_R}{\sqrt{2}\Delta R_\perp}\right)\right]$$
+  ```math
+  C(x,z) = C_{\mathrm{1D}}(z)\cdot\frac{1}{2}\left[\operatorname{erf}\!\left(\frac{x - x_L}{\sqrt{2}\Delta R_\perp}\right) - \operatorname{erf}\!\left(\frac{x - x_R}{\sqrt{2}\Delta R_\perp}\right)\right]
+  ```
 
 ---
 
@@ -42,7 +52,9 @@ The SimTCAD process simulation module is an Apache-2.0 clean-room implementation
 
 #### (1) Governing equation and implicit time integration
 
-$$\frac{\partial C}{\partial t} = \nabla \cdot \big(D(C, T)\,\nabla C\big)$$
+```math
+\frac{\partial C}{\partial t} = \nabla \cdot \big(D(C, T)\,\nabla C\big)
+```
 
 - **1D**: finite-volume (FVM) discretisation + **Crank–Nicolson ($\theta=0.5$)** or **BDF1 ($\theta=1.0$)**, tridiagonal direct solve with `scipy.linalg.solve_banded` ($O(N)$).
 - **2D**: structured rectangular-grid FVM + sparse implicit solve (`scipy.sparse.linalg.spsolve`).
@@ -51,7 +63,9 @@ $$\frac{\partial C}{\partial t} = \nabla \cdot \big(D(C, T)\,\nabla C\big)$$
 
 Intrinsic carrier concentration at process temperature (Morin & Maita 1954):
 
-$$n_i(T) = 3.87 \times 10^{16}\,T^{3/2}\exp\!\left(-\frac{0.605\,\mathrm{eV}}{k_B T}\right)\;[\mathrm{cm}^{-3}]$$
+```math
+n_i(T) = 3.87 \times 10^{16}\,T^{3/2}\exp\!\left(-\frac{0.605\,\mathrm{eV}}{k_B T}\right)\;[\mathrm{cm}^{-3}]
+```
 
 The local charge-neutrality condition $n = \frac{1}{2}\left[(N_D - N_A) + \sqrt{(N_D - N_A)^2 + 4n_i^2}\right]$, $p = n_i^2 / n$ and the built-in field enhancement factor $h = 1 + \frac{|C|}{\sqrt{C^2 + 4n_i^2}}$ are included.
 
@@ -73,7 +87,9 @@ The local charge-neutrality condition $n = \frac{1}{2}\left[(N_D - N_A) + \sqrt{
 
 The **Deal–Grove (1965)** model is combined with the thin-oxide correction for dry oxidation of **Massoud, Plummer & Irene (1985)**.
 
-$$\frac{dx_{\mathrm{ox}}}{dt} = \frac{B}{2x_{\mathrm{ox}} + A} + C_2 \exp\!\left(-\frac{x_{\mathrm{ox}}}{L_2}\right)$$
+```math
+\frac{dx_{\mathrm{ox}}}{dt} = \frac{B}{2x_{\mathrm{ox}} + A} + C_2 \exp\!\left(-\frac{x_{\mathrm{ox}}}{L_2}\right)
+```
 
 - **Dry $\mathrm{O}_2$ ($\langle 100 \rangle$)**: $B = 772\exp(-1.23/k_B T)\;\mu\mathrm{m}^2/\mathrm{hr}$, $B/A = 3.71\times 10^6\exp(-2.00/k_B T)\;\mu\mathrm{m}/\mathrm{hr}$, Massoud $C_2 = 2.694\times 10^8\exp(-2.35/k_B T)\;\mu\mathrm{m}/\mathrm{hr}$, $L_2 = 7.0\;\mathrm{nm}$.
 - **Wet $\mathrm{O}_2$ ($\langle 100 \rangle$)**: $B = 386\exp(-0.78/k_B T)\;\mu\mathrm{m}^2/\mathrm{hr}$, $B/A = 9.7\times 10^7\exp(-2.05/k_B T)\;\mu\mathrm{m}/\mathrm{hr}$.
@@ -88,7 +104,9 @@ $$\frac{dx_{\mathrm{ox}}}{dt} = \frac{B}{2x_{\mathrm{ox}} + A} + C_2 \exp\!\left
 - **Electrical activation**: clipping at the solid-solubility limit $C_{\mathrm{sol}}(T)$ of Trumbore (1960) / Solmi (2001).
 - **Junction depth $x_j$**: zero crossing of the net doping $N_D(z) - N_A(z) = 0$ found by linear interpolation.
 - **Sheet resistance $R_s$ [$\Omega/\mathrm{square}$]**: integration using the 300 K silicon mobility $\mu(N_{\mathrm{tot}})$ of Masetti, Severi & Solmi (1983):
-  $$R_s = \left[\int_0^{x_j} q\,\mu(N_{\mathrm{tot}}(z))\,|N_{\mathrm{active}}(z)|\,dz\right]^{-1}$$
+  ```math
+  R_s = \left[\int_0^{x_j} q\,\mu(N_{\mathrm{tot}}(z))\,|N_{\mathrm{active}}(z)|\,dz\right]^{-1}
+  ```
 
 ---
 

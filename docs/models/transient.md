@@ -11,27 +11,39 @@ This document summarises the governing equations, numerical discretisation, vali
 
 ### 1.1 Transient Poisson–drift-diffusion–SRH trap DAE system
 
-In each silicon control volume $\Omega_i$, the state variables $(\psi_i, n_i, p_i, \{f_{t,m,i}\})$ satisfy the following differential-algebraic equations (DAEs) [1, 2]:
+In each silicon control volume $\Omega_i$, the state variables $(\psi_i, n_i, p_i, \lbrace f_{t,m,i}\rbrace )$ satisfy the following differential-algebraic equations (DAEs) [1, 2]:
 
 1. **Poisson equation (algebraic constraint):**
-   $$\sum_{j \sim i} \frac{\varepsilon_{ij} w_{ij}}{d_{ij}} (\psi_i - \psi_j) - q \Omega_i \left( p_i - n_i + N_{\mathrm{net}, i} + \sum_m \frac{\rho_{t,m}(f_{t,m,i})}{q} \right) = 0$$
+   ```math
+   \sum_{j \sim i} \frac{\varepsilon_{ij} w_{ij}}{d_{ij}} (\psi_i - \psi_j) - q \Omega_i \left( p_i - n_i + N_{\mathrm{net}, i} + \sum_m \frac{\rho_{t,m}(f_{t,m,i})}{q} \right) = 0
+   ```
    For acceptor-type traps ($0/-1$), $\rho_{t,m}/q = -N_{t,m} f_{t,m}$; for donor-type traps ($+1/0$), $\rho_{t,m}/q = +N_{t,m}(1 - f_{t,m})$.
 
 2. **Electron and hole continuity equations (Scharfetter–Gummel fluxes + time derivatives):**
-   $$\sum_{j \sim i} I_{n, i \to j} - q \Omega_i \left( R_{\mathrm{band}, i} + \sum_m U_{n,m,i} \right) - q \Omega_i \frac{dn_i}{dt} = 0$$
-   $$\sum_{j \sim i} I_{p, i \to j} + q \Omega_i \left( R_{\mathrm{band}, i} + \sum_m U_{p,m,i} \right) + q \Omega_i \frac{dp_i}{dt} = 0$$
+   ```math
+   \sum_{j \sim i} I_{n, i \to j} - q \Omega_i \left( R_{\mathrm{band}, i} + \sum_m U_{n,m,i} \right) - q \Omega_i \frac{dn_i}{dt} = 0
+   ```
+   ```math
+   \sum_{j \sim i} I_{p, i \to j} + q \Omega_i \left( R_{\mathrm{band}, i} + \sum_m U_{p,m,i} \right) + q \Omega_i \frac{dp_i}{dt} = 0
+   ```
 
 3. **Dynamic SRH trap-occupancy rate equation [3]:**
-   $$\frac{df_{t,m,i}}{dt} = c_{n,m} n_i (1 - f_{t,m,i}) - e_{n,m} f_{t,m,i} - c_{p,m} p_i f_{t,m,i} + e_{p,m} (1 - f_{t,m,i})$$
+   ```math
+   \frac{df_{t,m,i}}{dt} = c_{n,m} n_i (1 - f_{t,m,i}) - e_{n,m} f_{t,m,i} - c_{p,m} p_i f_{t,m,i} + e_{p,m} (1 - f_{t,m,i})
+   ```
    where $c_{n,m} = \sigma_{n,m} v_{\mathrm{th}}$, $c_{p,m} = \sigma_{p,m} v_{\mathrm{th}}$, $e_{n,m} = c_{n,m} n_{1t,m}$ and $e_{p,m} = c_{p,m} p_{1t,m}$; $N_c$ and $N_v$ are matched so that detailed balance in thermal equilibrium ($n_{1t} p_{1t} = n_i^2$) is satisfied exactly. The net capture rates of each trap are
-   $$U_{n,m} = N_{t,m}\big[c_{n,m} n (1 - f_{t,m}) - e_{n,m} f_{t,m}\big], \qquad U_{p,m} = N_{t,m}\big[c_{p,m} p f_{t,m} - e_{p,m}(1 - f_{t,m})\big]$$
+   ```math
+   U_{n,m} = N_{t,m}\big[c_{n,m} n (1 - f_{t,m}) - e_{n,m} f_{t,m}\big], \qquad U_{p,m} = N_{t,m}\big[c_{p,m} p f_{t,m} - e_{p,m}(1 - f_{t,m})\big]
+   ```
    and $N_{t,m}\frac{df_{t,m}}{dt} = U_{n,m} - U_{p,m} = -\frac{1}{q}\frac{\partial \rho_{t,m}}{\partial t}$ holds.
 
 ### 1.2 Implicit trap treatment by local Schur complement (static condensation)
 
 At each node, the trap-occupancy equation is **linear** in $f_{t,m,i}$ for given $(n_i, p_i)$ and is not coupled to neighbouring nodes. For a generalised implicit time discretisation $c_t f_t^{k+1} - r_{\mathrm{hist}} = A(n,p) - B(n,p) f_t^{k+1}$ ($A = c_n n + e_p$, $B = c_n n + e_n + c_p p + e_p$):
 
-$$f_t^{k+1} = \frac{r_{\mathrm{hist}} + A}{c_t + B}, \qquad \frac{\partial f_t^{k+1}}{\partial n} = \frac{c_n (1 - f_t^{k+1})}{c_t + B}, \qquad \frac{\partial f_t^{k+1}}{\partial p} = \frac{-c_p f_t^{k+1}}{c_t + B}$$
+```math
+f_t^{k+1} = \frac{r_{\mathrm{hist}} + A}{c_t + B}, \qquad \frac{\partial f_t^{k+1}}{\partial n} = \frac{c_n (1 - f_t^{k+1})}{c_t + B}, \qquad \frac{\partial f_t^{k+1}}{\partial p} = \frac{-c_p f_t^{k+1}}{c_t + B}
+```
 
 This local elimination (i) does not increase the size of the sparse Jacobian ($N_{\mathrm{nodes}} + 2 N_{\mathrm{Si}}$), (ii) is algebraically equivalent to the fully coupled system, and (iii) for BDF1 guarantees boundedness $f_t \in [0, 1]$ for all $\Delta t > 0$ and the steady-state limit $f_t \to A/B$ as $\Delta t \to \infty$.
 
@@ -43,14 +55,18 @@ This local elimination (i) does not increase the size of the sparse Jacobian ($N
   2. **Stage 2 (BDF2, $(t_k, t_{k+\gamma}) \to t_k + h$):** $\frac{2-\gamma}{(1-\gamma)h} y_{k+1} - \frac{1}{\gamma(1-\gamma)h} y_{k+\gamma} + \frac{1-\gamma}{\gamma h} y_k = y'_{k+1}$
 
   At $\gamma = 2 - \sqrt{2}$, the Jacobian time coefficients of the two stages coincide, $\frac{2}{\gamma h} = \frac{2-\gamma}{(1-\gamma)h}$. The local truncation error (LTE) is computed with the three-point derivative estimator of Bank et al. (1985), Eq. (28):
-  $$\mathrm{LTE}_{k+1} = \frac{3\gamma^2 - 4\gamma + 2}{6(2-\gamma)} h \left(\frac{1}{\gamma} y'_k - \frac{1}{\gamma(1-\gamma)} y'_{k+\gamma} + \frac{1}{1-\gamma} y'_{k+1}\right)$$
+  ```math
+  \mathrm{LTE}_{k+1} = \frac{3\gamma^2 - 4\gamma + 2}{6(2-\gamma)} h \left(\frac{1}{\gamma} y'_k - \frac{1}{\gamma(1-\gamma)} y'_{k+\gamma} + \frac{1}{1-\gamma} y'_{k+1}\right)
+  ```
   The time step $h$ is adapted according to the normalised RMS error $e$ ($h_{\mathrm{next}} = h \cdot 0.9\, e^{-1/(p+1)}$) and aligned exactly with waveform breakpoints.
 
 ### 1.4 Displacement current and discrete KCL conservation
 
 The discrete Gauss-law charge of each electrode $c$ is $Q_c(t) = W \sum_{u \in c} \sum_{v \sim u} \frac{\varepsilon_{uv} w_{uv}}{d_{uv}} (\psi_u - \psi_v)$. If the displacement current $I_{\mathrm{disp}, c}$ is evaluated with the same difference operator as the time integrator (BDF1 or BDF2), then at every time step
 
-$$\sum_{c} \left( I_{\mathrm{cond}, c}(t_k) + I_{\mathrm{disp}, c}(t_k) \right) = 0$$
+```math
+\sum_{c} \left( I_{\mathrm{cond}, c}(t_k) + I_{\mathrm{disp}, c}(t_k) \right) = 0
+```
 
 holds exactly to machine precision ($\sim 10^{-12}$ A).
 
@@ -60,13 +76,17 @@ holds exactly to machine precision ($\sim 10^{-12}$ A).
 
 A sinusoidal perturbation $\tilde{x} e^{j\omega t}$ is linearised about a converged DC operating point $(\psi_0, n_0, p_0)$, and the complex linear system
 
-$$(J_{\mathrm{DC}} + j \omega M)\,\delta x = b_{\mathrm{port}}$$
+```math
+(J_{\mathrm{DC}} + j \omega M)\,\delta x = b_{\mathrm{port}}
+```
 
 is solved [4]. To avoid the condition-number degradation beyond $10^{17}$ that occurs in the strong-inversion, very-low-frequency regime of MOS capacitors, **quasi-Fermi potential perturbation variables** $(\delta\psi, \delta\phi_n, \delta\phi_p)$ are used ($\delta n = \frac{n_0}{V_T}(\delta\psi - \delta\phi_n)$, $\delta p = \frac{p_0}{V_T}(\delta\phi_p - \delta\psi)$), which cancel the thermal-equilibrium Scharfetter–Gummel drift-diffusion terms analytically.
 
 Applying a unit excitation $\delta V_k = 1\text{ V}$ to each port $k$ yields the complex admittance matrix
 
-$$Y_{ik}(\omega) = \frac{\tilde{I}_{\mathrm{cond}, i} + j\omega \tilde{Q}_i}{\tilde{V}_k} = G_{ik}(\omega) + j\omega C_{ik}(\omega)$$
+```math
+Y_{ik}(\omega) = \frac{\tilde{I}_{\mathrm{cond}, i} + j\omega \tilde{Q}_i}{\tilde{V}_k} = G_{ik}(\omega) + j\omega C_{ik}(\omega)
+```
 
 from which the low-frequency (LF) and high-frequency (HF) $C$–$V$ curves of MOS capacitors [5, 6], and the MOSFET short-circuit current gain $|h_{21}(f)| = |Y_{dg}(f)/Y_{gg}(f)|$ and cut-off frequency $f_T$, are extracted directly.
 

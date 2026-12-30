@@ -15,17 +15,27 @@ SimTCAD는 **AI Design Agent 계층 → 워크플로/덱 계층 → 기하·공�
 ### 2.1 지배 방정식 (Drift-Diffusion System)
 반도체 영역 $\Omega_{\text{Si}}$에서 정전위 $\psi$, 전자 농도 $n$, 정공 농도 $p$는 다음 결합 비선형 PDE 시스템을 만족합니다.
 
-$$-\nabla \cdot (\varepsilon_{\text{Si}} \nabla \psi) = q (p - n + N_D - N_A)$$
-$$\nabla \cdot \mathbf{J}_n = q R(n, p), \qquad \mathbf{J}_n = -q \mu_n n \nabla \psi + q D_n \nabla n$$
-$$\nabla \cdot \mathbf{J}_p = -q R(n, p), \qquad \mathbf{J}_p = -q \mu_p p \nabla \psi - q D_p \nabla p$$
+```math
+-\nabla \cdot (\varepsilon_{\text{Si}} \nabla \psi) = q (p - n + N_D - N_A)
+```
+```math
+\nabla \cdot \mathbf{J}_n = q R(n, p), \qquad \mathbf{J}_n = -q \mu_n n \nabla \psi + q D_n \nabla n
+```
+```math
+\nabla \cdot \mathbf{J}_p = -q R(n, p), \qquad \mathbf{J}_p = -q \mu_p p \nabla \psi - q D_p \nabla p
+```
 
 절연체 영역 $\Omega_{\text{ox}}$($\text{SiO}_2$)에서는 자유 캐리어가 없으므로 순수 라플라스/푸아송 방정식 $-\nabla \cdot (\varepsilon_{\text{ox}} \nabla \psi) = 0$만 해석하며, $\text{Si}/\text{SiO}_2$ 경계 노드에서는 Voronoi 제어체적을 하부 $\text{Si}$ 셀과 상부 $\text{SiO}_2$ 셀로 분할 적분하여 법선 전기변위 연속 조건($\varepsilon_{\text{Si}} E_{\perp,\text{Si}} = \varepsilon_{\text{ox}} E_{\perp,\text{ox}}$)을 별도 근사 없이 정확히 만족시킵니다.
 
 ### 2.2 Scharfetter–Gummel 유한체적 이산화 (Box-Integration)
 인접 노드 $i, j$ 간 엣지 길이 $d_{ij}$, 실리콘 내 Voronoi 이중 엣지 폭 $w_{ij}^{\text{Si}}$, 정규화 전위차 $\Delta \tilde{\psi}_{ij} = (\psi_j - \psi_i)/V_T$에 대해 Bernoulli 함수 $B(x) = x/(e^x - 1)$를 적용하면:
 
-$$I_{n, i\to j} = w_{ij}^{\text{Si}} \frac{q D_{n,ij}}{d_{ij}} \big[ B(\Delta \tilde{\psi}_{ij}) n_j - B(-\Delta \tilde{\psi}_{ij}) n_i \big]$$
-$$I_{p, i\to j} = w_{ij}^{\text{Si}} \frac{q D_{p,ij}}{d_{ij}} \big[ B(\Delta \tilde{\psi}_{ij}) p_i - B(-\Delta \tilde{\psi}_{ij}) p_j \big]$$
+```math
+I_{n, i\to j} = w_{ij}^{\text{Si}} \frac{q D_{n,ij}}{d_{ij}} \big[ B(\Delta \tilde{\psi}_{ij}) n_j - B(-\Delta \tilde{\psi}_{ij}) n_i \big]
+```
+```math
+I_{p, i\to j} = w_{ij}^{\text{Si}} \frac{q D_{p,ij}}{d_{ij}} \big[ B(\Delta \tilde{\psi}_{ij}) p_i - B(-\Delta \tilde{\psi}_{ij}) p_j \big]
+```
 
 이 이산화는 급격한 공핍층 전위 구배에서도 수치 진동(oscillation)을 방지하며, 모든 접촉(contact)에서의 유입 전류 합 $\sum_c I_c = 0$을 부동소수점 정밀도($\sim 10^{-15}\,\text{A/cm}$)로 보존합니다.
 

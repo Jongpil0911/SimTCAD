@@ -13,9 +13,13 @@ This document summarises the physical model, numerical methods, validation resul
 
 Assuming parabolic energy bands, the electron and hole densities in thermal and quasi-equilibrium are given by the complete Fermi–Dirac integral of order $j = 1/2$ (Blakemore 1982):
 
-$$n = N_c F_{1/2}(\eta_n), \qquad p = N_v F_{1/2}(\eta_p)$$
+```math
+n = N_c F_{1/2}(\eta_n), \qquad p = N_v F_{1/2}(\eta_p)
+```
 
-$$F_j(\eta) = \frac{1}{\Gamma(j+1)} \int_0^\infty \frac{x^j}{1 + \exp(x - \eta)} \, dx, \qquad \frac{dF_{1/2}(\eta)}{d\eta} = F_{-1/2}(\eta)$$
+```math
+F_j(\eta) = \frac{1}{\Gamma(j+1)} \int_0^\infty \frac{x^j}{1 + \exp(x - \eta)} \, dx, \qquad \frac{dF_{1/2}(\eta)}{d\eta} = F_{-1/2}(\eta)
+```
 
 where the reduced quasi-Fermi levels are $\eta_n = (E_{Fn} - E_c)/(k_B T) = (\psi - E_{c0} - \phi_n)/V_T$ and $\eta_p = (E_v - E_{Fp})/(k_B T) = (E_{v0} - \psi + \phi_p)/V_T$. In the non-degenerate limit ($\eta \ll -1$), $F_{1/2}(\eta) \to e^\eta$, which recovers Maxwell–Boltzmann statistics exactly. Conversely, at high doping ($N_D \gtrsim N_c$) or in an AlGaN/GaN 2DEG channel ($N_c \approx 2.24\times 10^{18}\,\mathrm{cm}^{-3}$), the strongly degenerate regime $\eta > 0$ is reached, where the Pauli exclusion principle gives $F_{1/2}(\eta) \ll e^\eta$.
 
@@ -23,9 +27,13 @@ where the reduced quasi-Fermi levels are $\eta_n = (E_{Fn} - E_c)/(k_B T) = (\ps
 
 Expanding the drift-diffusion current density from the quasi-Fermi level gradient gives (Landsberg 1952; Kroemer 1978):
 
-$$\mathbf{J}_n = -q \mu_n n \nabla \phi_n = q \mu_n n \nabla(\psi - E_{c0}) - q D_n \nabla n$$
+```math
+\mathbf{J}_n = -q \mu_n n \nabla \phi_n = q \mu_n n \nabla(\psi - E_{c0}) - q D_n \nabla n
+```
 
-$$\frac{D_n}{\mu_n V_T} = g_n(\eta_n) \equiv \frac{F_{1/2}(\eta_n)}{F_{-1/2}(\eta_n)} \ge 1$$
+```math
+\frac{D_n}{\mu_n V_T} = g_n(\eta_n) \equiv \frac{F_{1/2}(\eta_n)}{F_{-1/2}(\eta_n)} \ge 1
+```
 
 In the non-degenerate regime $g_n \to 1$, whereas in the strongly degenerate regime $g_n(\eta_n) \approx \frac{2}{3}\eta_n$, so the diffusion coefficient increases substantially.
 
@@ -33,17 +41,27 @@ In the non-degenerate regime $g_n \to 1$, whereas in the strongly degenerate reg
 
 To satisfy exact equilibrium preservation and the generalised-Einstein diffusion limit simultaneously, also in degenerate regions and at heterojunctions ($\Delta E_c \ne 0$, $N_{c,u} \ne N_{c,v}$), a degeneracy (activity) factor $\gamma$ is introduced (Lundstrom & Schuelke 1983; Bessemoulin-Chatard 2012; Koprucki & Gärtner 2013):
 
-$$\gamma_n(\eta_n) = \frac{F_{1/2}(\eta_n)}{e^{\eta_n}} \in (0, 1], \qquad \ln \gamma_n(n) = \ln\!\left(\frac{n}{N_c}\right) - F_{1/2}^{-1}\!\left(\frac{n}{N_c}\right)$$
+```math
+\gamma_n(\eta_n) = \frac{F_{1/2}(\eta_n)}{e^{\eta_n}} \in (0, 1], \qquad \ln \gamma_n(n) = \ln\!\left(\frac{n}{N_c}\right) - F_{1/2}^{-1}\!\left(\frac{n}{N_c}\right)
+```
 
-$$\frac{d(\ln\gamma_n)}{dn} = \frac{1 - g_n(\eta_n)}{n} \le 0$$
+```math
+\frac{d(\ln\gamma_n)}{dn} = \frac{1 - g_n(\eta_n)}{n} \le 0
+```
 
 On an arbitrary semiconductor edge $(u, v)$, the modified Scharfetter–Gummel arguments $\delta_n^{\mathrm{FD}}, \delta_p^{\mathrm{FD}}$ are:
 
-$$\delta_n^{\mathrm{FD}} = \frac{\psi_v - \psi_u + \Delta V_{n,e}}{V_T} + \ln\gamma_n(n_v) - \ln\gamma_n(n_u)$$
+```math
+\delta_n^{\mathrm{FD}} = \frac{\psi_v - \psi_u + \Delta V_{n,e}}{V_T} + \ln\gamma_n(n_v) - \ln\gamma_n(n_u)
+```
 
-$$\delta_p^{\mathrm{FD}} = \frac{\psi_v - \psi_u + \Delta V_{p,e}}{V_T} - \bigl(\ln\gamma_p(p_v) - \ln\gamma_p(p_u)\bigr)$$
+```math
+\delta_p^{\mathrm{FD}} = \frac{\psi_v - \psi_u + \Delta V_{p,e}}{V_T} - \bigl(\ln\gamma_p(p_v) - \ln\gamma_p(p_u)\bigr)
+```
 
-$$I_{n,uv} = \frac{w_e q \mu_{n,e} V_T}{d_e}\Bigl[B(\delta_n^{\mathrm{FD}})\,n_v - B(-\delta_n^{\mathrm{FD}})\,n_u\Bigr], \qquad I_{p,uv} = \frac{w_e q \mu_{p,e} V_T}{d_e}\Bigl[B(\delta_p^{\mathrm{FD}})\,p_u - B(-\delta_p^{\mathrm{FD}})\,p_v\Bigr]$$
+```math
+I_{n,uv} = \frac{w_e q \mu_{n,e} V_T}{d_e}\Bigl[B(\delta_n^{\mathrm{FD}})\,n_v - B(-\delta_n^{\mathrm{FD}})\,n_u\Bigr], \qquad I_{p,uv} = \frac{w_e q \mu_{p,e} V_T}{d_e}\Bigl[B(\delta_p^{\mathrm{FD}})\,p_u - B(-\delta_p^{\mathrm{FD}})\,p_v\Bigr]
+```
 
 - **Equilibrium preservation:** in equilibrium $\delta_n^{\mathrm{FD}} = \ln(n_v/n_u)$ holds identically, so $I_{n,uv} = 0$ is preserved exactly even for strongly degenerate heterojunctions.
 - **Continuum limit:** expanding for $d_e \to 0$, the term $\nabla(\ln\gamma_n) = (1 - g_n)\nabla n / n$ reproduces $D_n = \mu_n V_T g_n(\eta_n)$ exactly.
@@ -53,7 +71,9 @@ $$I_{n,uv} = \frac{w_e q \mu_{n,e} V_T}{d_e}\Bigl[B(\delta_n^{\mathrm{FD}})\,n_v
 
 - **Ohmic contact boundary conditions:** at each semiconductor node, $N_v F_{1/2}(\eta_p) - N_c F_{1/2}(\eta_n) + N_D^+(\eta_n) - N_A^-(\eta_p) = 0$ is solved by a scalar Newton iteration to obtain the exact charge-neutral state $(\psi_{\mathrm{eq}}, n_{\mathrm{eq}}, p_{\mathrm{eq}})$.
 - **Incomplete ionisation (Blakemore 1962):** the donor/acceptor occupancies are coupled directly to $\eta_n = F_{1/2}^{-1}(n/N_c)$ and evaluated in an overflow-free sigmoid form:
-  $$N_D^+ = \frac{N_D}{1 + g_D \exp(\eta_n + E_D / V_T)}, \qquad N_A^- = \frac{N_A}{1 + g_A \exp(\eta_p + E_A / V_T)}$$
+  ```math
+  N_D^+ = \frac{N_D}{1 + g_D \exp(\eta_n + E_D / V_T)}, \qquad N_A^- = \frac{N_A}{1 + g_A \exp(\eta_p + E_A / V_T)}
+  ```
 - **SRH and Auger recombination:** the degenerate mass-action law $n_0 p_0 = \gamma_n \gamma_p n_i^2$ is included by implementing $R_{\mathrm{SRH}} \propto (np - \gamma_n \gamma_p n_i^2)$, so that $R = 0$ holds exactly in thermal equilibrium even in strongly degenerate regions.
 
 ---
