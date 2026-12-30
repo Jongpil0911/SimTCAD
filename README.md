@@ -32,15 +32,9 @@ Its long-term goal is an open physics engine comparable to the end-to-end workfl
 
 ---
 
-## MVP v0.1 quantitative validation (vs DEVSIM 2.13.1)
+## Validation
 
-Cross-validated against **DEVSIM 2.13.1** and analytic solutions on identical 2D meshes, doping and material parameters (`scripts/run_validation.py`):
-
-| Benchmark | Metric | SimTCAD 2D | DEVSIM 2.13.1 | Error |
-|---|---|---:|---:|---:|
-| **2D PN diode** ($V_a \in [-0.5, 0.7]\,\text{V}$) | Ideality factor $n$ / $I_a(0.6\,\text{V})$ | 1.0531 / 3.6393e-4 A/cm | 1.0531 / 3.6393e-4 A/cm | mean **0.0002%** (max 0.0023%) |
-| **2D long-channel n-MOSFET** ($L_g=1\,\mu\text{m}, t_{ox}=15\,\text{nm}$) | $V_{th}$ / $SS$ | 0.6450 V / 89.93 mV/dec | 0.6450 V / 89.93 mV/dec | **0.00 mV** / **0.00 mV/dec** |
-| **2D n-MOSFET** $I_d\text{--}V_g$ and $I_d\text{--}V_d$ | Point-wise relative error (on-state) | — | reference | mean **0.0000%** (max 0.0000%) |
+Published validation results include only results that match published literature or analytic theory. See the [validation plan](docs/04_validation_plan.md) and the individual physics-model documents. Cross-tool comparison with solvers such as DEVSIM is a planned activity.
 
 ---
 
@@ -71,7 +65,7 @@ simtcad mcp
 - [01. Project overview](docs/01_overview.md)
 - [02. System architecture (including the GUI modeler plan)](docs/02_architecture.md)
 - [03. 3–5 year roadmap](docs/03_roadmap.md)
-- [04. Validation plan and quantitative results](docs/04_validation_plan.md)
+- [04. Validation plan](docs/04_validation_plan.md)
 - [05. TCAD feature matrix](docs/05_feature_matrix.md)
 - [06. AI design agent and ML surrogate strategy](docs/06_ai_ml_surrogate.md)
 - [07. Native command-deck syntax (.otd / .ots)](docs/07_command_deck_format.md)

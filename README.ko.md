@@ -13,7 +13,7 @@
 > **Author**: Jongpil Jeong ([ORCID: 0009-0003-5434-1601](https://orcid.org/0009-0003-5434-1601))  
 > **Affiliation**: Independent Researcher, Daegu, Republic of Korea (Personal open-source research project; independent of any employer. No commercial code, manual text, or UI is copied.)
 
-*English summary*: SimTCAD is an open-source, AI-assisted semiconductor TCAD suite featuring a 2D finite-volume Poisson + Drift-Diffusion solver (Scharfetter–Gummel, damped Newton, SRH/Auger, Caughey–Thomas/Canali mobility) cross-validated to $<0.01\%$ against DEVSIM 2.13.1, a native TCAD command-deck parser (`.otd`/`.ots` with `@param@`) alongside TOML sweeps, an MCP server, and a provider-agnostic AI Design Agent backed by GP Bayesian Optimization and physics-solver verification.
+*English summary*: SimTCAD is an open-source, AI-assisted semiconductor TCAD suite featuring a 2D finite-volume Poisson + Drift-Diffusion solver (Scharfetter–Gummel, damped Newton, SRH/Auger, Caughey–Thomas/Canali mobility), a native TCAD command-deck parser (`.otd`/`.ots` with `@param@`) alongside TOML sweeps, an MCP server, and a provider-agnostic AI Design Agent backed by GP Bayesian Optimization and physics-solver verification.
 
 ---
 
@@ -30,19 +30,13 @@
 | `simtcad.ai` | 프로바이더 독립 `LLMAdapter`(OpenAI/Anthropic/xAI/Local/Offline) + GP-BO 대리모델 + 물리 검증 폐루프 `DesignAgent` |
 | `simtcad.mcp_server` | MCP 서버 (`run_deck`, `list_results`, `get_iv`, `design_device`) |
 | `simtcad.materials` | GaN/AlN/AlGaN 물성, 자발·압전 분극, Ambacher 2DEG 전하 제어식 |
-| GaN HEMT | 이종접합 Scharfetter–Gummel, 분극 계면 전하, Mg 불완전 이온화, 버퍼·표면 트랩, 쇼트키 게이트. 공핍형 및 p-GaN 게이트 증가형 덱(`decks/gan_hemt_*.otd`)과 검증 스크립트 `scripts/run_gan_validation.py` ([문서](docs/gan_hemt.md)) |
+| GaN HEMT | 이종접합 Scharfetter–Gummel, 분극 계면 전하, Mg 불완전 이온화, 버퍼·표면 트랩, 쇼트키 게이트. 공핍형 및 p-GaN 게이트 증가형 덱(`decks/gan_hemt_*.otd`)과 검증 스크립트 `scripts/run_gan_validation.py` ([문서](docs/gan_hemt_ko.md)) |
 
 ---
 
-## MVP v0.1 정량 검증 요약 (vs DEVSIM 2.13.1)
+## 검증 (Validation)
 
-동일한 2D 격자·도핑·물성 조건에서 **DEVSIM 2.13.1** 및 해석해와 교차 검증했습니다(`scripts/run_validation.py`):
-
-| 벤치마크 | 지표 | SimTCAD 2D | DEVSIM 2.13.1 | 오차 |
-|---|---|---:|---:|---:|
-| **2D PN 다이오드** ($V_a \in [-0.5, 0.7]\,\text{V}$) | 이상 계수 $n$ / $I_a(0.6\,\text{V})$ | 1.0531 / 3.6393e-4 A/cm | 1.0531 / 3.6393e-4 A/cm | 평균 **0.0002%** (최대 0.0023%) |
-| **2D 장채널 n-MOSFET** ($L_g=1\,\mu\text{m}, t_{ox}=15\,\text{nm}$) | $V_{th}$ / $SS$ | 0.6450 V / 89.93 mV/dec | 0.6450 V / 89.93 mV/dec | **0.00 mV** / **0.00 mV/dec** |
-| **2D n-MOSFET** $I_d\text{--}V_g$ & $I_d\text{--}V_d$ | On-state 점별 상대 오차 | — | 기준 | 평균 **0.0000%** (최대 0.0000%) |
+공개된 검증 결과는 문헌 또는 해석 이론과 일치하는 결과만을 포함합니다. 자세한 내용은 [검증 계획](docs/04_validation_plan_ko.md)과 각 물리 모델 문서를 참조하십시오. DEVSIM 등 다른 해석 도구와의 교차 비교는 향후 수행할 계획입니다.
 
 ---
 
@@ -70,14 +64,14 @@ simtcad mcp
 ---
 
 ## 설계 문서 (`docs/`)
-- [01. 프로젝트 개요](docs/01_overview.md)
-- [02. 시스템 아키텍처 (GUI 모델러 계획 포함)](docs/02_architecture.md)
-- [03. 3~5년 로드맵](docs/03_roadmap.md)
-- [04. 검증 계획 및 정량 결과](docs/04_validation_plan.md)
-- [05. TCAD 기능 비교 매트릭스](docs/05_feature_matrix.md)
-- [06. AI Design Agent 및 ML 대리모델 전략](docs/06_ai_ml_surrogate.md)
-- [07. 네이티브 커맨드 덱 문법 (.otd / .ots)](docs/07_command_deck_format.md)
-- [GaN HEMT 물리 모델과 검증](docs/gan_hemt.md)
+- [01. 프로젝트 개요](docs/01_overview_ko.md)
+- [02. 시스템 아키텍처 (GUI 모델러 계획 포함)](docs/02_architecture_ko.md)
+- [03. 3~5년 로드맵](docs/03_roadmap_ko.md)
+- [04. 검증 계획](docs/04_validation_plan_ko.md)
+- [05. TCAD 기능 비교 매트릭스](docs/05_feature_matrix_ko.md)
+- [06. AI Design Agent 및 ML 대리모델 전략](docs/06_ai_ml_surrogate_ko.md)
+- [07. 네이티브 커맨드 덱 문법 (.otd / .ots)](docs/07_command_deck_format_ko.md)
+- [GaN HEMT 물리 모델과 검증](docs/gan_hemt_ko.md)
 
 ## 선택 기능: GPU 선형 솔버와 보고서
 
@@ -88,7 +82,7 @@ simtcad mcp
 
 ## 다중 언어 아키텍처 (Rust · C ABI · Python · TypeScript)
 
-SimTCAD는 4개 언어 계층으로 구성되어 있습니다(상세 설계: [docs/architecture.md](docs/architecture.md)):
+SimTCAD는 4개 언어 계층으로 구성되어 있습니다(상세 설계: [docs/architecture.md](docs/architecture_ko.md)):
 
 | 계층 | 경로 | 역할 |
 |---|---|---|
