@@ -140,11 +140,11 @@ angle$) | Plummer et al. (2000) Table 6.2 |
 
 ---
 
-![이온주입 프로파일](figures/process/fig1_implant_profiles.png)
+![이온주입 프로파일](../figures/process/fig1_implant_profiles.png)
 
-![해석해와 비교한 확산 검증](figures/process/fig2_diffusion_validation.png)
+![해석해와 비교한 확산 검증](../figures/process/fig2_diffusion_validation.png)
 
-![문헌값과 비교한 열산화](figures/process/fig3_oxidation_deal_grove.png)
+![문헌값과 비교한 열산화](../figures/process/fig3_oxidation_deal_grove.png)
 
 ## 4. 현재 한계 및 향후 과제
 

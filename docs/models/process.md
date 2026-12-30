@@ -134,11 +134,11 @@ The coupled 2D NMOS process-to-device flow is **unvalidated** against published 
 
 ---
 
-![Implant profiles](figures/process/fig1_implant_profiles.png)
+![Implant profiles](../figures/process/fig1_implant_profiles.png)
 
-![Diffusion validation against analytic solutions](figures/process/fig2_diffusion_validation.png)
+![Diffusion validation against analytic solutions](../figures/process/fig2_diffusion_validation.png)
 
-![Thermal oxidation compared with published values](figures/process/fig3_oxidation_deal_grove.png)
+![Thermal oxidation compared with published values](../figures/process/fig3_oxidation_deal_grove.png)
 
 ## 4. Current limitations and future work
 

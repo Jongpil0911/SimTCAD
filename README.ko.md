@@ -30,13 +30,13 @@
 | `simtcad.ai` | 프로바이더 독립 `LLMAdapter`(OpenAI/Anthropic/xAI/Local/Offline) + GP-BO 대리모델 + 물리 검증 폐루프 `DesignAgent` |
 | `simtcad.mcp_server` | MCP 서버 (`run_deck`, `list_results`, `get_iv`, `design_device`) |
 | `simtcad.materials` | GaN/AlN/AlGaN 물성, 자발·압전 분극, Ambacher 2DEG 전하 제어식 |
-| GaN HEMT | 이종접합 Scharfetter–Gummel, 분극 계면 전하, Mg 불완전 이온화, 버퍼·표면 트랩, 쇼트키 게이트. 공핍형 및 p-GaN 게이트 증가형 덱(`decks/gan_hemt_*.otd`)과 검증 스크립트 `scripts/run_gan_validation.py` ([문서](docs/gan_hemt_ko.md)) |
+| GaN HEMT | 이종접합 Scharfetter–Gummel, 분극 계면 전하, Mg 불완전 이온화, 버퍼·표면 트랩, 쇼트키 게이트. 공핍형 및 p-GaN 게이트 증가형 덱(`decks/gan_hemt_*.otd`)과 검증 스크립트 `scripts/run_gan_validation.py` ([문서](docs/models/gan_hemt_ko.md)) |
 
 ---
 
 ## 검증 (Validation)
 
-공개된 검증 결과는 문헌 또는 해석 이론과 일치하는 결과만을 포함합니다. 자세한 내용은 [검증 계획](docs/04_validation_plan_ko.md)과 각 물리 모델 문서를 참조하십시오. DEVSIM 등 다른 해석 도구와의 교차 비교는 향후 수행할 계획입니다.
+공개된 검증 결과는 문헌 또는 해석 이론과 일치하는 결과만을 포함합니다. 자세한 내용은 [검증 계획](docs/design/04_validation_plan_ko.md)과 각 물리 모델 문서를 참조하십시오. DEVSIM 등 다른 해석 도구와의 교차 비교는 향후 수행할 계획입니다.
 
 ---
 
@@ -63,17 +63,17 @@ simtcad mcp
 
 ---
 
-## 설계 문서 (`docs/`)
-- [01. 프로젝트 개요](docs/01_overview_ko.md)
-- [02. 시스템 아키텍처 (GUI 모델러 계획 포함)](docs/02_architecture_ko.md)
-- [03. 3~5년 로드맵](docs/03_roadmap_ko.md)
-- [04. 검증 계획](docs/04_validation_plan_ko.md)
-- [05. TCAD 기능 비교 매트릭스](docs/05_feature_matrix_ko.md)
-- [06. AI Design Agent 및 ML 대리모델 전략](docs/06_ai_ml_surrogate_ko.md)
-- [07. 네이티브 커맨드 덱 문법 (.otd / .ots)](docs/07_command_deck_format_ko.md)
-- [GaN HEMT 물리 모델과 검증](docs/gan_hemt_ko.md)
+## 문서 ([`docs/`](docs/README.ko.md))
+- [01. 프로젝트 개요](docs/design/01_overview_ko.md)
+- [02. 시스템 아키텍처 (GUI 모델러 계획 포함)](docs/design/02_architecture_ko.md)
+- [03. 3~5년 로드맵](docs/design/03_roadmap_ko.md)
+- [04. 검증 계획](docs/design/04_validation_plan_ko.md)
+- [05. TCAD 기능 비교 매트릭스](docs/design/05_feature_matrix_ko.md)
+- [06. AI Design Agent 및 ML 대리모델 전략](docs/design/06_ai_ml_surrogate_ko.md)
+- [07. 네이티브 커맨드 덱 문법 (.otd / .ots)](docs/design/07_command_deck_format_ko.md)
+- [GaN HEMT 물리 모델과 검증](docs/models/gan_hemt_ko.md)
 
-다이어그램은 [docs/diagrams/](docs/diagrams/)의 `.excalidraw` 파일을 [excalidraw.com](https://excalidraw.com)에서 열어 편집할 수 있습니다.
+다이어그램은 [docs/diagrams/](docs/diagrams)의 `.excalidraw` 파일을 [excalidraw.com](https://excalidraw.com)에서 열어 편집할 수 있습니다.
 
 ## 선택 기능: GPU 선형 솔버와 보고서
 
@@ -84,7 +84,7 @@ simtcad mcp
 
 ## 다중 언어 아키텍처 (Rust · C ABI · Python · TypeScript)
 
-SimTCAD는 4개 언어 계층으로 구성되어 있습니다(상세 설계: [docs/architecture.md](docs/architecture_ko.md)):
+SimTCAD는 4개 언어 계층으로 구성되어 있습니다(상세 설계: [docs/design/08_language_architecture_ko.md](docs/design/08_language_architecture_ko.md)):
 
 | 계층 | 경로 | 역할 |
 |---|---|---|

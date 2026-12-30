@@ -145,7 +145,7 @@ ft = (cn·n + cp·p1t) / [ cn·(n + n1t) + cp·(p + p1t) ]
 
 ## 8. 그림
 
-![Ambacher 전하 제어식과 비교한 1D AlGaN/GaN 2DEG 시트 농도](figures/gan_hemt/fig1_gan_ambacher_1d.png)
+![Ambacher 전하 제어식과 비교한 1D AlGaN/GaN 2DEG 시트 농도](../figures/gan_hemt/fig1_gan_ambacher_1d.png)
 
 ## 9. 한계
 

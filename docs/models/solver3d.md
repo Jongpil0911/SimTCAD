@@ -125,7 +125,7 @@ The 3D-vs-2D extrusion consistency checks are internal comparisons without a pub
 Generated 300-DPI figures (written when the validation script is run; `results/` is not part of the repository):
 
 
-![Narrow-width effect](figures/solver3d/fig3_narrow_width_vth.png)
+![Narrow-width effect](../figures/solver3d/fig3_narrow_width_vth.png)
 
 ---
 

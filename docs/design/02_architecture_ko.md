@@ -6,7 +6,7 @@
 
 SimTCAD는 **AI Design Agent 계층 → 워크플로/덱 계층 → 기하·공정·소자 물리 커널 계층 → 시각화·GUI 모델러 계층**의 4계층 구조로 설계됩니다.
 
-![SimTCAD 계층형 아키텍처](diagrams/layered_architecture.svg)
+![SimTCAD 계층형 아키텍처](../diagrams/layered_architecture.svg)
 
 ---
 
@@ -41,7 +41,7 @@ $$I_{p, i\to j} = w_{ij}^{\text{Si}} \frac{q D_{p,ij}}{d_{ij}} \big[ B(\Delta \t
 - **프로바이더 독립 LLM 어댑터 (`LLMAdapter`)**: `OpenAIAdapter`, `AnthropicAdapter`, `XAIAdapter`, `OllamaLocalAdapter`, 그리고 API 키 없이도 완전 동작하는 `OfflineHeuristicAdapter`를 동일 인터페이스로 제공합니다. 모든 API 키는 환경변수(`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `XAI_API_KEY`)에서만 읽으며 코드나 덱에 저장하지 않습니다.
 - **폐루프 최적화 (`DesignAgent`)**:
 
-  ![폐루프 최적화](diagrams/closed_loop_optimization_ko.svg)
+  ![폐루프 최적화](../diagrams/closed_loop_optimization_ko.svg)
 
 - **MCP 서버 (`simtcad.mcp_server`)**: `run_deck`, `list_results`, `get_iv`, `design_device`를 노출하여 외부 코딩/설계 에이전트가 SimTCAD를 직접 호출합니다.
 

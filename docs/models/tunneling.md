@@ -34,13 +34,13 @@ Breakdown voltages of heavily doped Si junctions with band-to-band tunnelling ar
 ## Kane generation rate and reverse current
 
 Between 0.3 and 3 MV/cm, the local indirect Kane generation rate agrees with an independent evaluation of the same formula to a relative error of about 1e-14. This checks the implementation of the formula; it is not an experimental validation. 
-![Kane generation rate](figures/tunneling/kane_rate_vs_field.png)
+![Kane generation rate](../figures/tunneling/kane_rate_vs_field.png)
 
 ## Fowler–Nordheim gate current
 
 Results for MOSFETs with oxide thicknesses of 5, 7 and 10 nm were compared with an independent SI-unit FN formula and a numerically integrated WKB barrier exponent. For all 42 FN points and 15 direct-tunnelling points, the absolute relative error is below 2×10⁻⁶%. For a 7 nm oxide at V_G = 6 V, E_ox = 8.511 MV/cm and J = 1.9828×10⁻⁵ A/cm².
 
-![FN current](figures/tunneling/fn_gate_leakage.png)
+![FN current](../figures/tunneling/fn_gate_leakage.png)
 
 Fields above about 10 MV/cm (to the right of the dotted line) are extrapolations used to check the formula.
 

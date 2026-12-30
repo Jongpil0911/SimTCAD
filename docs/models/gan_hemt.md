@@ -146,7 +146,7 @@ The depletion-mode and p-GaN-gate enhancement-mode HEMT decks are **unvalidated*
 
 ## 8. Figures
 
-![1D AlGaN/GaN 2DEG sheet density compared with the Ambacher charge-control expression](figures/gan_hemt/fig1_gan_ambacher_1d.png)
+![1D AlGaN/GaN 2DEG sheet density compared with the Ambacher charge-control expression](../figures/gan_hemt/fig1_gan_ambacher_1d.png)
 
 ## 9. Limitations
 

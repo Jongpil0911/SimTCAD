@@ -28,13 +28,13 @@ Its long-term goal is an open physics engine comparable to the end-to-end workfl
 | `simtcad.ai` | Provider-agnostic `LLMAdapter` (OpenAI / Anthropic / xAI / local / offline), GP-BO surrogate and a closed-loop `DesignAgent` verified by the physics solver |
 | `simtcad.mcp_server` | MCP server (`run_deck`, `list_results`, `get_iv`, `design_device`) |
 | `simtcad.materials` | GaN/AlN/AlGaN properties, spontaneous and piezoelectric polarization, Ambacher 2DEG charge-control model |
-| GaN HEMT | Heterojunction Scharfetter–Gummel, polarization interface charge, incomplete Mg ionization, buffer and surface traps, Schottky gate. Depletion-mode and p-GaN-gate enhancement-mode decks (`decks/gan_hemt_*.otd`) and validation script `scripts/run_gan_validation.py` ([docs](docs/gan_hemt.md)) |
+| GaN HEMT | Heterojunction Scharfetter–Gummel, polarization interface charge, incomplete Mg ionization, buffer and surface traps, Schottky gate. Depletion-mode and p-GaN-gate enhancement-mode decks (`decks/gan_hemt_*.otd`) and validation script `scripts/run_gan_validation.py` ([docs](docs/models/gan_hemt.md)) |
 
 ---
 
 ## Validation
 
-Published validation results include only results that match published literature or analytic theory. See the [validation plan](docs/04_validation_plan.md) and the individual physics-model documents. Cross-tool comparison with solvers such as DEVSIM is a planned activity.
+Published validation results include only results that match published literature or analytic theory. See the [validation plan](docs/design/04_validation_plan.md) and the individual physics-model documents. Cross-tool comparison with solvers such as DEVSIM is a planned activity.
 
 ---
 
@@ -61,17 +61,17 @@ simtcad mcp
 
 ---
 
-## Design documents (`docs/`)
-- [01. Project overview](docs/01_overview.md)
-- [02. System architecture (including the GUI modeler plan)](docs/02_architecture.md)
-- [03. 3–5 year roadmap](docs/03_roadmap.md)
-- [04. Validation plan](docs/04_validation_plan.md)
-- [05. TCAD feature matrix](docs/05_feature_matrix.md)
-- [06. AI design agent and ML surrogate strategy](docs/06_ai_ml_surrogate.md)
-- [07. Native command-deck syntax (.otd / .ots)](docs/07_command_deck_format.md)
-- [GaN HEMT physics models and validation](docs/gan_hemt.md)
+## Documentation ([`docs/`](docs/README.md))
+- [01. Project overview](docs/design/01_overview.md)
+- [02. System architecture (including the GUI modeler plan)](docs/design/02_architecture.md)
+- [03. 3–5 year roadmap](docs/design/03_roadmap.md)
+- [04. Validation plan](docs/design/04_validation_plan.md)
+- [05. TCAD feature matrix](docs/design/05_feature_matrix.md)
+- [06. AI design agent and ML surrogate strategy](docs/design/06_ai_ml_surrogate.md)
+- [07. Native command-deck syntax (.otd / .ots)](docs/design/07_command_deck_format.md)
+- [GaN HEMT physics models and validation](docs/models/gan_hemt.md)
 
-The diagrams are editable by opening the `.excalidraw` files in [docs/diagrams/](docs/diagrams/) at [excalidraw.com](https://excalidraw.com).
+The diagrams are editable by opening the `.excalidraw` files in [docs/diagrams/](docs/diagrams) at [excalidraw.com](https://excalidraw.com).
 
 ## Optional features: GPU linear solver and reports
 
@@ -82,7 +82,7 @@ The diagrams are editable by opening the `.excalidraw` files in [docs/diagrams/]
 
 ## Multi-language architecture (Rust · C ABI · Python · TypeScript)
 
-SimTCAD is built in four language layers (design details: [docs/architecture.md](docs/architecture.md)):
+SimTCAD is built in four language layers (design details: [docs/design/08_language_architecture.md](docs/design/08_language_architecture.md)):
 
 | Layer | Path | Role |
 |---|---|---|

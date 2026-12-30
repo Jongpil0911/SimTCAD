@@ -7,7 +7,7 @@
 
 SimTCAD is designed as four layers: **AI design agent layer → workflow/deck layer → geometry, process and device physics kernel layer → visualisation and GUI modeler layer**.
 
-![SimTCAD layered architecture](diagrams/layered_architecture.svg)
+![SimTCAD layered architecture](../diagrams/layered_architecture.svg)
 
 ---
 
@@ -45,7 +45,7 @@ This discretisation prevents numerical oscillations even for steep potential gra
 - **Provider-agnostic LLM adapter (`LLMAdapter`)**: `OpenAIAdapter`, `AnthropicAdapter`, `XAIAdapter`, `OllamaLocalAdapter`, and an `OfflineHeuristicAdapter` that works fully without any API key, all behind the same interface. All API keys are read only from environment variables (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `XAI_API_KEY`) and are never stored in code or decks.
 - **Closed-loop optimisation (`DesignAgent`)**:
 
-  ![Closed-loop optimisation](diagrams/closed_loop_optimization.svg)
+  ![Closed-loop optimisation](../diagrams/closed_loop_optimization.svg)
 
 - **MCP server (`simtcad.mcp_server`)**: exposes `run_deck`, `list_results`, `get_iv` and `design_device` so that external coding/design agents can call SimTCAD directly.
 

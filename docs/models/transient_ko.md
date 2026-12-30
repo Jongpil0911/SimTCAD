@@ -103,11 +103,11 @@ triage 픽스처 `mos_transient/Tr_des.cmd`의 평면 n-MOSFET 과도 해석($V_
 | SRH 전자 트랩 열방출 ($E_c - 0.35\text{ eV}$) | TR-BDF2: $\tau = 3.0850\,\mu\mathrm{s}$<br>BDF1: $\tau = 3.1532\,\mu\mathrm{s}$ | 해석해 $\tau = 1/e_n = 3.0878\,\mu\mathrm{s}$ [3] | TR-BDF2 오차 **0.092%** ($\max|\Delta f_t| = 2.8\times 10^{-4}$)<br>BDF1 오차 2.12% | `fig3_trap_emission_transient.png` |
 | 2D MOS 커패시터 LF/HF $C$–$V$ ($t_{\mathrm{ox}}=15\text{ nm}$, $N_A=10^{17}$) | LF ($10^{-4}\text{ Hz}$), HF ($1\text{ MHz}$) | Poisson–Boltzmann / 공핍 해석해 [5, 6] | LF 최대오차 **1.71%**<br>HF 최대오차 **0.66%** | `fig4_mosc_cv.png` |
 
-![MOSFET 게이트 램프와 전하 보존](figures/transient/fig2_mosfet_gate_step.png)
+![MOSFET 게이트 램프와 전하 보존](../figures/transient/fig2_mosfet_gate_step.png)
 
-![해석해와 비교한 SRH 트랩 방출](figures/transient/fig3_trap_emission_transient.png)
+![해석해와 비교한 SRH 트랩 방출](../figures/transient/fig3_trap_emission_transient.png)
 
-![해석해와 비교한 2D MOS 커패시터의 저주파 및 고주파 C–V 특성](figures/transient/fig4_mosc_cv.png)
+![해석해와 비교한 2D MOS 커패시터의 저주파 및 고주파 C–V 특성](../figures/transient/fig4_mosc_cv.png)
 
 ---
 

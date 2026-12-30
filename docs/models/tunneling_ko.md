@@ -33,13 +33,13 @@ Python에서는 `enable_tunneling(solver, btbt="kane_indirect", tat=False)`를 �
 ## Kane 생성률과 역방향 전류
 
 0.3–3 MV/cm에서 국소 간접 Kane 생성률은 독립적으로 계산한 같은 식과 상대오차 1e-14 수준으로 일치한다. 이는 수식 구현의 확인이며 실험 검증은 아니다. 
-![Kane 생성률](figures/tunneling/kane_rate_vs_field.png)
+![Kane 생성률](../figures/tunneling/kane_rate_vs_field.png)
 
 ## Fowler–Nordheim 게이트 전류
 
 산화막 두께 5, 7, 10 nm MOSFET의 결과를 독립적인 SI 단위 FN 식 및 수치적분한 WKB 장벽 지수와 비교했다. FN 42점과 직접 터널링 15점 모두 절대 상대오차가 2×10⁻⁶% 미만이다. 7 nm 산화막, V_G = 6 V에서 E_ox = 8.511 MV/cm이고 J = 1.9828×10⁻⁵ A/cm²이다.
 
-![FN 전류](figures/tunneling/fn_gate_leakage.png)
+![FN 전류](../figures/tunneling/fn_gate_leakage.png)
 
 약 10 MV/cm를 넘는 전계(점선 오른쪽)는 수식 확인용 외삽이다.
 

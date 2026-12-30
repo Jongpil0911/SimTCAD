@@ -114,7 +114,7 @@ uv run simtcad run decks/mosfet_3d.otd -o results/
 
 생성된 300-DPI 그림:
 
-![협폭 효과](figures/solver3d/fig3_narrow_width_vth.png)
+![협폭 효과](../figures/solver3d/fig3_narrow_width_vth.png)
 
 ---
 

@@ -1,6 +1,6 @@
-# SimTCAD Multi-Language Architecture (Rust · C ABI · Python · TypeScript)
+# 08. SimTCAD Multi-Language Architecture (Rust · C ABI · Python · TypeScript)
 
-**English** | [한국어](architecture_ko.md)
+**English** | [한국어](08_language_architecture_ko.md)
 
 
 SimTCAD is designed as four layers so that it can provide a high-performance numerical kernel, general native interoperability, access to the rich scientific and AI ecosystem, and a lightweight web UI that also works on a remote tablet, **without duplicating the physics implementation**.
@@ -9,7 +9,7 @@ SimTCAD is designed as four layers so that it can provide a high-performance num
 
 ## 1. Layer diagram
 
-![SimTCAD multi-language architecture](diagrams/multilanguage_architecture.svg)
+![SimTCAD multi-language architecture](../diagrams/multilanguage_architecture.svg)
 
 ---
 

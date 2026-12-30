@@ -74,7 +74,7 @@ $\ln F_{1/2}(\eta)$와 $\ln F_{-1/2}(\eta)$는 다음과 같이 전 구간 $(-\i
 | Aymerich-Humet (1981) / Blakemore (1982) | $\eta \in [-30, 60]$ | $4.70\times 10^{-3}$ | 참고용 제공 |
 | Nilsson (1978) | $\eta \in [-30, 60]$ | $1.06\times 10^{-2}$ | 역함수 초기값 |
 
-![Fermi–Dirac 적분의 수치 적분 대비 정확도](figures/fermi_dirac/fig1_fermi_integral_accuracy.png)
+![Fermi–Dirac 적분의 수치 적분 대비 정확도](../figures/fermi_dirac/fig1_fermi_integral_accuracy.png)
 
 ---
 
@@ -96,7 +96,7 @@ $\ln F_{1/2}(\eta)$와 $\ln F_{-1/2}(\eta)$는 다음과 같이 전 구간 $(-\i
 - SimTCAD 2D FD 평형 해의 $(E_F - E_c)$는 전 구간에서 해석 역함수 $V_T F_{1/2}^{-1}(N_D/N_c)$와 최대 오차 **$2.78\times 10^{-16}\,\mathrm{eV}$** (기계 정밀도)로 일치합니다.
 - $N_D = 10^{20}\,\mathrm{cm}^{-3}$에서 Si는 $+0.068\,\mathrm{eV}$(FD) vs $+0.035\,\mathrm{eV}$(Boltzmann), 유효 상태밀도가 작은 GaN($N_c \approx 2.24\times 10^{18}\,\mathrm{cm}^{-3}$)은 $+0.391\,\mathrm{eV}$(FD) vs $+0.098\,\mathrm{eV}$(Boltzmann)로 큰 차이를 보입니다.
 
-![해석해와 비교한 고농도 축퇴 n+ 반도체의 평형 페르미 준위](figures/fermi_dirac/fig2_degenerate_nplus_fermi_level.png)
+![해석해와 비교한 고농도 축퇴 n+ 반도체의 평형 페르미 준위](../figures/fermi_dirac/fig2_degenerate_nplus_fermi_level.png)
 
 ### 3.3 GaN 1D 2DEG 시트 농도 $n_s$ (vs Ambacher 1999/2000)
 

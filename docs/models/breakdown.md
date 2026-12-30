@@ -263,7 +263,7 @@ $$
 
 The temperature coefficient is `[BV(398 K)/BV(298 K)-1]/100 K`. A positive temperature coefficient appears at all doping levels, which is characteristic of avalanche breakdown. The integrals with the Cao coefficients agree with Eq. (9) to within −8.7% to +7.7% for 1×10¹⁵–1×10¹⁷ cm⁻³. The Ji coefficients give values 8.0–48.8% higher than the same Cao expression, because the coefficients measured in the two papers differ. The values of order 10 kV in the lightly doped range are calculations for an ideal infinite planar junction and would realistically require a thick drift layer.
 
-![GaN breakdown voltage versus doping](figures/breakdown/gan_bv_vs_doping.png)
+![GaN breakdown voltage versus doping](../figures/breakdown/gan_bv_vs_doping.png)
 
 ### 7.3 MOSFET off-state drain breakdown
 

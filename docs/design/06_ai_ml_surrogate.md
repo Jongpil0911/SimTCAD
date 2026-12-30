@@ -27,7 +27,7 @@ To avoid dependence on any particular LLM vendor, a single interface `complete_j
 - `get_iv(csv_path)`: return bias–current series arrays
 - `design_device(goal_prompt, max_evals, provider)`:
 
-  ![AI device design pipeline](diagrams/design_device_pipeline.svg)
+  ![AI device design pipeline](../diagrams/design_device_pipeline.svg)
 
 
 ### 1.3 Physics-solver ground-truth guardrail (hallucination prevention)

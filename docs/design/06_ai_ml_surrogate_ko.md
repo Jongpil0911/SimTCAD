@@ -22,7 +22,7 @@ SimTCAD는 단순한 수치 해석기를 넘어, **AI가 시뮬레이션 설계 
 - `get_iv(csv_path)`: 바이어스–전류 시계열 배열 반환
 - `design_device(goal_prompt, max_evals, provider)`:
 
-  ![AI 소자 설계 흐름](diagrams/design_device_pipeline_ko.svg)
+  ![AI 소자 설계 흐름](../diagrams/design_device_pipeline_ko.svg)
 
 
 ### 1.3 물리 솔버 Ground Truth 가드레일 (Hallucination Prevention)

@@ -112,11 +112,11 @@ Output directory: `results/transient_validation/` (SciencePlots `['science', 'ie
 | SRH electron-trap thermal emission ($E_c - 0.35\text{ eV}$) | TR-BDF2: $\tau = 3.0850\,\mu\mathrm{s}$<br>BDF1: $\tau = 3.1532\,\mu\mathrm{s}$ | Analytic $\tau = 1/e_n = 3.0878\,\mu\mathrm{s}$ [3] | TR-BDF2 error **0.092%** ($\max\|\Delta f_t\| = 2.8\times 10^{-4}$)<br>BDF1 error 2.12% | `fig3_trap_emission_transient.png` |
 | 2D MOS capacitor LF/HF $C$–$V$ ($t_{\mathrm{ox}}=15\text{ nm}$, $N_A=10^{17}$) | LF ($10^{-4}\text{ Hz}$), HF ($1\text{ MHz}$) | Poisson–Boltzmann / depletion analytic solution [5, 6] | LF maximum error **1.71%**<br>HF maximum error **0.66%** | `fig4_mosc_cv.png` |
 
-![MOSFET gate ramp and charge conservation](figures/transient/fig2_mosfet_gate_step.png)
+![MOSFET gate ramp and charge conservation](../figures/transient/fig2_mosfet_gate_step.png)
 
-![SRH trap emission compared with the analytic solution](figures/transient/fig3_trap_emission_transient.png)
+![SRH trap emission compared with the analytic solution](../figures/transient/fig3_trap_emission_transient.png)
 
-![Low- and high-frequency C–V characteristics of a 2D MOS capacitor compared with analytic solutions](figures/transient/fig4_mosc_cv.png)
+![Low- and high-frequency C–V characteristics of a 2D MOS capacitor compared with analytic solutions](../figures/transient/fig4_mosc_cv.png)
 
 ---
 

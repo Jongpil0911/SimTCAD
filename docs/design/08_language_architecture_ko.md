@@ -1,6 +1,6 @@
-# SimTCAD 다중 언어 아키텍처 (Rust · C ABI · Python · TypeScript)
+# 08. SimTCAD 다중 언어 아키텍처 (Rust · C ABI · Python · TypeScript)
 
-[English](architecture.md) | **한국어**
+[English](08_language_architecture.md) | **한국어**
 
 SimTCAD는 **물리 계산의 중복 구현을 피하면서도** 고성능 수치 커널, 범용 네이티브 상호운용성, 풍부한 과학·AI 생태계, 그리고 원격 태블릿(RDP)에서도 가볍게 동작하는 웹 UI를 모두 확보하기 위해 4계층 구조로 설계되었습니다.
 
@@ -8,7 +8,7 @@ SimTCAD는 **물리 계산의 중복 구현을 피하면서도** 고성능 수�
 
 ## 1. 계층 구조 (Layer Diagram)
 
-![SimTCAD 다중 언어 아키텍처](diagrams/multilanguage_architecture_ko.svg)
+![SimTCAD 다중 언어 아키텍처](../diagrams/multilanguage_architecture_ko.svg)
 
 ---
 
