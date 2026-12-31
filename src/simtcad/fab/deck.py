@@ -320,17 +320,19 @@ def run_process_subset_deck(text: str) -> ProcessRunOutput:
     """Clean-room execution of standard 1D/2D process command files (e.g. nmos_fps.cmd).
 
     Recognizes common TCAD process verbs:
-      line, region, init, deposit, etch, implant, diffuse, struct
-    Units follow standard TCAD conventions:
-      - line location/spacing, deposit/etch thickness: micrometers [um]
-      - implant dose [cm^-2], energy [keV], tilt [deg]
-      - diffuse temperature [deg C], time [minutes]"""
+      line, region, init, mask, photo, deposit, etch, implant, diffuse, struct
+    When both ``line x`` and ``line y`` are defined, runs on ``ProcessState2D``
+    (x = depth [um], y = lateral [um]) and exposes a center 1D slice in ``state_1d``.
+    """
     x_lines: list[tuple[float, float]] = []
     y_lines: list[tuple[float, float]] = []
     warnings: list[str] = []
 
     state1d: ProcessState1D | None = None
+    state2d: ProcessState2D | None = None
+    dim = 1
     extracted: dict[str, Any] = {}
+    masks: dict[str, list[tuple[float, float]]] = {}
 
     def _build_grid_1d() -> np.ndarray:
         if len(x_lines) >= 2:
@@ -340,6 +342,35 @@ def run_process_subset_deck(text: str) -> ProcessRunOutput:
             n_pts = max(int(round((z_max - z_min) / min(min_sp * 0.1, 0.005))) + 1, 201)
             return np.linspace(z_min, z_max, min(n_pts, 1001))
         return np.linspace(0.0, 1.0, 201)
+
+    def _init_state(sp: str = "Boron", conc: float = 1.0e15) -> None:
+        nonlocal state1d, state2d, dim
+        if len(x_lines) >= 2 and len(y_lines) >= 2:
+            dim = 2
+            z_locs = sorted(p[0] for p in x_lines)
+            lat_locs = sorted(p[0] for p in y_lines)
+            nx = max(min(int(round((lat_locs[-1] - lat_locs[0]) / 0.05)) + 1, 101), 41)
+            nz = max(min(int(round((z_locs[-1] - z_locs[0]) / 0.02)) + 1, 121), 51)
+            lat_arr = np.linspace(lat_locs[0], lat_locs[-1], nx)
+            z_arr = graded_1d(z_locs[0], z_locs[-1], nz, bias=1.5)
+            state2d = ProcessState2D(
+                x_um=lat_arr,
+                z_um=z_arr,
+                species_cm3={sp: np.full((len(z_arr), len(lat_arr)), conc, dtype=float)},
+            )
+            state1d = state2d.slice_1d(0.5 * (lat_locs[0] + lat_locs[-1]))
+        else:
+            dim = 1
+            z = _build_grid_1d()
+            state1d = ProcessState1D(
+                z_um=z,
+                doping_cm3=np.zeros_like(z),
+                species_cm3={sp: np.full_like(z, conc)},
+            )
+
+    def _ensure() -> None:
+        if state1d is None and state2d is None:
+            _init_state()
 
     for raw_line in text.splitlines():
         line = raw_line.split("#", 1)[0].strip()
@@ -362,44 +393,50 @@ def run_process_subset_deck(text: str) -> ProcessRunOutput:
                 y_lines.append((loc, sp))
         elif cmd == "region":
             continue
+        elif cmd == "mask":
+            mname = kv.get("name", "default")
+            left = float(kv.get("left", 0.0))
+            right = float(kv.get("right", 0.0))
+            masks[mname] = [(min(left, right), max(left, right))]
+        elif cmd == "photo":
+            _ensure()
+            if dim == 2 and state2d is not None:
+                mname = kv.get("mask", "default")
+                if mname in masks:
+                    MaskStep2D(blocked_um=masks[mname]).run(state2d)
         elif cmd == "init":
-            z = _build_grid_1d()
             conc = float(kv.get("concentration", kv.get("conc", 1.0e15)))
             field_sp = kv.get("field", "Boron")
-            sp = normalize_species(field_sp)
-            state1d = ProcessState1D(
-                z_um=z,
-                doping_cm3=np.zeros_like(z),
-                species_cm3={sp: np.full_like(z, conc)},
-            )
+            _init_state(normalize_species(field_sp), conc)
         elif cmd == "deposit":
-            if state1d is None:
-                z = _build_grid_1d()
-                state1d = ProcessState1D(z_um=z, doping_cm3=np.zeros_like(z))
+            _ensure()
             mat = kv.get("material", pos[0] if pos else "oxide")
             thk_um = float(kv.get("thickness", 0.01))
-            DepositStep(material=mat, thickness_nm=thk_um * 1e3).run(state1d)
+            if dim == 2 and state2d is not None:
+                DepositStep2D(material=mat, thickness_nm=thk_um * 1e3).run(state2d)
+            elif state1d is not None:
+                DepositStep(material=mat, thickness_nm=thk_um * 1e3).run(state1d)
         elif cmd == "etch":
-            if state1d is None:
-                z = _build_grid_1d()
-                state1d = ProcessState1D(z_um=z, doping_cm3=np.zeros_like(z))
+            _ensure()
             mat = kv.get("material", pos[0] if pos else "oxide")
             thk_um = float(kv.get("thickness", kv.get("depth", 0.01)))
-            mode = "isotropic" if "isotropic" in [p.lower() for p in pos] else "anisotropic"
-            EtchStep(material=mat, depth_nm=thk_um * 1e3, mode=mode).run(state1d)
+            if dim == 2 and state2d is not None:
+                EtchStep2D(material=mat, depth_nm=thk_um * 1e3).run(state2d)
+            elif state1d is not None:
+                mode = "isotropic" if "isotropic" in [p.lower() for p in pos] else "anisotropic"
+                EtchStep(material=mat, depth_nm=thk_um * 1e3, mode=mode).run(state1d)
         elif cmd == "implant":
-            if state1d is None:
-                z = _build_grid_1d()
-                state1d = ProcessState1D(z_um=z, doping_cm3=np.zeros_like(z))
+            _ensure()
             sp = kv.get("species", pos[0] if pos else "Boron")
             dose = float(kv.get("dose", 1.0e13))
             energy = float(kv.get("energy", 30.0))
             tilt = float(kv.get("tilt", 0.0))
-            ImplantStep(species=sp, dose_cm2=dose, energy_kev=energy, tilt_deg=tilt, model="pearson4").run(state1d)
+            if dim == 2 and state2d is not None:
+                ImplantStep2D(species=sp, dose_cm2=dose, energy_kev=energy, tilt_deg=tilt, model="pearson4").run(state2d)
+            elif state1d is not None:
+                ImplantStep(species=sp, dose_cm2=dose, energy_kev=energy, tilt_deg=tilt, model="pearson4").run(state1d)
         elif cmd == "diffuse":
-            if state1d is None:
-                z = _build_grid_1d()
-                state1d = ProcessState1D(z_um=z, doping_cm3=np.zeros_like(z))
+            _ensure()
             temp_c = float(kv.get("temperature", kv.get("temp", 1000.0)))
             if "time_s" in kv:
                 time_s = float(kv["time_s"])
@@ -412,20 +449,33 @@ def run_process_subset_deck(text: str) -> ProcessRunOutput:
                 amb = "wet"
             else:
                 amb = "inert"
-            AnnealStep(temperature_c=temp_c, time_s=time_s, ambient=amb, model="fair").run(state1d)
+            if dim == 2 and state2d is not None:
+                if amb in ("dry", "wet"):
+                    OxidationStep2D(temperature_c=temp_c, time_min=time_s / 60.0, ambient=amb).run(state2d)
+                DiffuseStep2D(temperature_c=temp_c, time_s=time_s, model="fair").run(state2d)
+            elif state1d is not None:
+                AnnealStep(temperature_c=temp_c, time_s=time_s, ambient=amb, model="fair").run(state1d)
         elif cmd == "struct":
-            if state1d is not None:
-                tag = kv.get("tdr", kv.get("name", "struct"))
+            tag = kv.get("tdr", kv.get("name", "struct"))
+            if dim == 2 and state2d is not None:
+                x_mid = 0.5 * (float(state2d.x_um[0]) + float(state2d.x_um[-1]))
+                extracted[tag] = state2d.slice_1d(x_mid).extract_metrics()
+            elif state1d is not None:
                 extracted[tag] = state1d.extract_metrics()
         else:
             warnings.append(f"Ignored unrecognized command: {cmd!r}")
 
-    if state1d is not None and "final" not in extracted:
+    if dim == 2 and state2d is not None:
+        state1d = state2d.slice_1d(0.5 * (float(state2d.x_um[0]) + float(state2d.x_um[-1])))
+        if "final" not in extracted:
+            extracted["final"] = state1d.extract_metrics()
+    elif state1d is not None and "final" not in extracted:
         extracted["final"] = state1d.extract_metrics()
 
     return ProcessRunOutput(
-        dimension=1 if not y_lines else 2,
+        dimension=dim,
         state_1d=state1d,
+        state_2d=state2d,
         extracted=extracted,
         warnings=warnings,
     )

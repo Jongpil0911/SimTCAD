@@ -85,6 +85,17 @@ class SolverResult3D:
     residual_norm: float
     mesh: Mesh3D = field(repr=False)
 
+    def to_vtk(self, path, *, length_unit: str = "um", extrude_um=None, extrude_layers: int = 1):
+        """Export this bias point to VTK XML (.vtu or .vts) for ParaView.
+
+        See simtcad.io.vtk_export for the list of written point-data arrays.
+        """
+        from simtcad.io.vtk_export import export_vtk as _export_vtk_rich
+
+        return _export_vtk_rich(self, path, length_unit=length_unit,
+                                extrude_um=extrude_um, extrude_layers=extrude_layers)
+
+
 
 class DeviceSolver3D:
     """Coupled 3D FVM Poisson + Drift-Diffusion solver."""

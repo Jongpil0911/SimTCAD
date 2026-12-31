@@ -76,3 +76,11 @@ simtcad export results/si_diode_n0/node_000_iv.csv results/diode.plt
 simtcad export results/si_diode_n0/node_000_fields.npz results/diode.vtu
 simtcad export results/si_diode_n0/node_000_fields.npz results/diode.vtk
 ```
+
+
+## 4. 추가 호환 형식 (.in 소자·공정 덱, 2D 외부 공정, 단독 구조 스크립트)
+
+- **행 기반 소자 덱 (`.in`, `atlas_in`)**: `go <소자 시뮬레이터>`, `set`/`$var`, `x.mesh`/`y.mesh`, `region`, `electrode`, `doping`, `models`, `contact`, `solve` 구문을 SimTCAD TOML로 변환해 바로 실행해요.
+- **행 기반 공정 덱 (`.in`, `athena_in`)**: `go <공정 시뮬레이터>`, `line x/y`, `init`, `deposit`, `etch`, `implant`, `diffus`, `extract` 구문을 1D 또는 2D(`ProcessState2D`)로 직접 실행해요.
+- **2D 외부 공정 덱 (`*_fps.cmd`)**: `line x`와 `line y`가 함께 있으면 `ProcessState2D`로 실행하고 `mask`/`photo` 마스킹을 반영해요.
+- **단독 구조 스크립트 (`*_dvs.cmd`)**: `(define ...)`, `(geo:create-rectangle ...)`, `(geo:define-contact-set ...)`, `(dr:define-constant-profile ...)` 형식의 구문을 `Structure2D`와 `Mesh2D`로 변환하고 재현 가능한 Python 스크립트와 VTK(`.vtu`) 격자를 내보내요.

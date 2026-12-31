@@ -10,7 +10,7 @@
 
 | 항목 | **SimTCAD** (v0.1 → 목표) | **DEVSIM** [1] | **Sandia Charon** [2] | **ViennaPS / ViennaLS** [3] |
 |---|---|---|---|---|
-| **라이선스** | **Apache-2.0** (오픈소스) | **Apache-2.0** (오픈소스) | 오픈소스 (Sandia/BSD-style, C++ + Trilinos) | **MIT** (오픈소스, TU Wien) |
+| **라이선스** | **Apache-2.0** (오픈소스) | **Apache-2.0** (오픈소스) | 오픈소스 (Sandia/BSD-style, C++ + Trilinos) | **GPL-3.0** (오픈소스, TU Wien; 외부 프로세스 전용) |
 | **주 구현 언어** | Python, 선택적 Rust 커널 및 C ABI | C++ 코어 + Python API | C++ + Trilinos + MPI | C++ (헤더/라이브러리) + Python 바인딩 |
 | **워크벤치 / 스윕** | `simtcad.flow` (TOML + `@param@`, DAG) | 없음 (Python 스크립트로 직접 구성) | 없음 (XML/YAML + 외부 스크립트) | 없음 (Python/C++ API 호출) |
 | **구조 편집 / 메쉬** | `simtcad.geom` (2D FVM; Phase 2: OCCT+Gmsh+Web UI) | 내장 1D/2D 구조화 메쉬 + Gmsh/Genius 임포트 | Exodus II (Cubit/Trelis 외부 메쉬) | Sparse Level-Set (ViennaLS) 토포그래피 메쉬 |
@@ -25,7 +25,7 @@
 
 ## 2. SimTCAD의 전략적 포지셔닝
 
-1. **DEVSIM·ViennaPS와의 관계**: 경쟁이 아닌 **상호보완 및 검증 파트너**입니다. DEVSIM은 향후 SimTCAD 소자 솔버의 독립 교차 검증(Cross-Verification) 벤치마크로 활용할 계획이며, ViennaPS/ViennaLS는 Phase 2에서 2D/3D 공정 토포그래피 엔진으로 직접 연동합니다.
+1. **DEVSIM·ViennaPS와의 관계**: 경쟁이 아닌 **상호보완 및 검증 파트너**입니다. DEVSIM은 향후 SimTCAD 소자 솔버의 독립 교차 검증(Cross-Verification) 벤치마크로 활용할 계획이며, ViennaPS/ViennaLS(GPL-3.0)는 GPL 코드가 SimTCAD(Apache-2.0)에 링크되지 않도록 파일 교환만 하는 외부 프로세스 브리지로 연동합니다([브리지](../tools/viennaps_bridge_ko.md)).
 2. **상용 스위트 대비 차별화**: 상용 TCAD와 유사한 워크벤치·블록형 커맨드 덱(`.otd`/`.ots`)의 직관적 사용성을 유지하면서도, **Apache-2.0 완전 개방 + 프로바이더 독립 LLM/MCP 에이전트 + GPU Neural Operator 대리모델 + 태블릿 호환 웹 GUI 모델러**라는 현대적 아키텍처를 처음부터 내장합니다.
 
 ---

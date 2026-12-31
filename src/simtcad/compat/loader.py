@@ -13,7 +13,9 @@ from pathlib import Path
 import re
 from typing import Any, Mapping
 
+from simtcad.compat.deckbuild import atlas_to_toml, detect_in_deck_kind, parse_atlas_deck, run_athena_deck
 from simtcad.compat.exporters import export_csv, export_iv_plt_from_csv, export_vtk
+from simtcad.compat.structure_loader import LoadedStructure, load_sde_structure
 from simtcad.fab.deck import run_process_deck, run_process_subset_deck
 from simtcad.triage import capabilities as cap
 from simtcad.triage.convert import Converted, convert
@@ -38,6 +40,7 @@ class LoadedDeck:
     current_electrode: str = ""
     converted: Converted | None = None
     features: Features | None = None
+    loaded_structure: LoadedStructure | None = None
 
 
 _PROCESS_CMD_RE = re.compile(r"(?mi)^\s*(?:line|region|init|deposit|implant|diffuse|etch|struct)\b")
@@ -57,6 +60,9 @@ def detect_deck_kind(path: str | Path, text: str | None = None) -> str:
         return "otp"
     if suf == ".ots":
         return "structure"
+    if suf == ".in":
+        body = text if text is not None else p.read_text(encoding="utf-8", errors="replace")
+        return detect_in_deck_kind(body)
     body = text if text is not None else p.read_text(encoding="utf-8", errors="replace")
     name_low = p.name.lower()
     if name_low.endswith("_dvs.cmd") or (_STRUCTURE_CMD_RE.search(body) and not _DEVICE_BLOCK_RE.search(body)):
@@ -123,8 +129,22 @@ def load_deck(
     raw = p.read_text(encoding="utf-8", errors="replace")
     kind = detect_deck_kind(p, raw)
     if kind == "structure":
-        raise ValueError(
-            f"{p.name} is a structure-only file; run the paired device deck instead."
+        defaults = discover_default_params(p)
+        merged_p: dict[str, str] = {**defaults}
+        if params:
+            for k, v in params.items():
+                merged_p[str(k)] = str(v)
+        if p.suffix.lower() == ".ots":
+            return LoadedDeck(kind="structure", source_path=p, raw_text=raw, params=merged_p, device_type="structure")
+        ls = load_sde_structure(raw, name=p.stem, params=merged_p)
+        return LoadedDeck(
+            kind="structure",
+            source_path=p,
+            raw_text=raw,
+            params=merged_p,
+            notes=list(ls.notes),
+            device_type="structure",
+            loaded_structure=ls,
         )
 
     defaults = discover_default_params(p) if kind in ("external_device", "external_process") else {}
@@ -137,8 +157,22 @@ def load_deck(
         return LoadedDeck(kind="toml", source_path=p, raw_text=raw, toml_text=raw, params=merged_params)
     if kind == "otd":
         return LoadedDeck(kind="otd", source_path=p, raw_text=raw, params=merged_params)
-    if kind in ("otp", "external_process"):
+    if kind in ("otp", "external_process", "athena_in"):
         return LoadedDeck(kind=kind, source_path=p, raw_text=raw, params=merged_params, device_type="process")
+    if kind == "atlas_in":
+        adeck = parse_atlas_deck(raw, params=merged_params)
+        toml_str, meta = atlas_to_toml(adeck, name=p.stem)
+        return LoadedDeck(
+            kind="atlas_in",
+            source_path=p,
+            raw_text=raw,
+            toml_text=toml_str,
+            params=merged_params,
+            notes=list(meta["notes"]),
+            device_type=str(meta["device_type"]),
+            sweep_terminal=str(meta["sweep_terminal"]),
+            current_electrode=str(meta["current_electrode"]),
+        )
 
     # external_device (.cmd)
     node_num = int(merged_params["node"]) if "node" in merged_params and merged_params["node"].isdigit() else 0
@@ -204,12 +238,53 @@ def run_compatible_deck(
     out_root = Path(output_root)
     out_root.mkdir(parents=True, exist_ok=True)
 
-    if loaded.kind in ("otp", "external_process"):
+    if loaded.kind == "structure":
+        proj_name = f"{loaded.source_path.parent.name}_{loaded.source_path.stem}"
+        out_dir = out_root / proj_name
+        out_dir.mkdir(parents=True, exist_ok=True)
+        ls = loaded.loaded_structure
+        metrics: dict[str, float] = {}
+        script_path = ""
+        if ls is not None:
+            sp = out_dir / "structure_script.py"
+            sp.write_text(ls.script, encoding="utf-8")
+            script_path = str(sp)
+            metrics = {"nx": float(ls.mesh.nx), "ny": float(ls.mesh.ny), "n_contacts": float(len(ls.mesh.contacts))}
+            if export_vtk_flag:
+                export_vtk(out_dir / "structure_mesh.vtu", {"x": ls.mesh.x, "y": ls.mesh.y, "net_doping": ls.mesh.Nd - ls.mesh.Na})
+        manifest = {
+            "project": proj_name,
+            "source_deck": str(loaded.source_path),
+            "deck_kind": "structure",
+            "script_path": script_path,
+            "metrics": metrics,
+            "compat_notes": loaded.notes,
+        }
+        mpath = out_dir / "manifest.json"
+        mpath.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+        node_res = FlowNodeResult(
+            node_id="node_000",
+            params=dict(loaded.params),
+            device_type="structure",
+            bias_terminal="",
+            bias_values=[],
+            currents={},
+            metrics=metrics,
+            converged=True,
+            elapsed_s=0.0,
+            csv_path=script_path,
+            fields_path="",
+        )
+        return FlowRunResult(project_name=proj_name, deck_path=str(loaded.source_path), output_dir=str(out_dir), nodes=[node_res], manifest_path=str(mpath))
+
+    if loaded.kind in ("otp", "external_process", "athena_in"):
         proj_name = f"{loaded.source_path.parent.name}_{loaded.source_path.stem}"
         out_dir = out_root / proj_name
         out_dir.mkdir(parents=True, exist_ok=True)
         if loaded.kind == "otp":
             proc_out = run_process_deck(loaded.raw_text, params=dict(loaded.params))
+        elif loaded.kind == "athena_in":
+            proc_out = run_athena_deck(loaded.raw_text, params=dict(loaded.params))
         else:
             proc_out = run_process_subset_deck(loaded.raw_text)
         csv_path = out_dir / "node_000_process.csv"
@@ -264,7 +339,7 @@ def run_compatible_deck(
         res = runner.run_toml(loaded.source_path, extra_params=dict(loaded.params) if loaded.params else None)
     elif loaded.kind == "otd":
         res = runner.run_native(loaded.source_path, params=dict(loaded.params) if loaded.params else None)
-    elif loaded.kind == "external_device":
+    elif loaded.kind in ("external_device", "atlas_in"):
         assert loaded.toml_text is not None
         proj_dir = out_root / f"{loaded.source_path.parent.name}_{loaded.source_path.stem}"
         proj_dir.mkdir(parents=True, exist_ok=True)
@@ -278,7 +353,7 @@ def run_compatible_deck(
         mpath = Path(res.manifest_path)
         manifest = json.loads(mpath.read_text(encoding="utf-8"))
         manifest["source_deck"] = str(loaded.source_path)
-        manifest["deck_kind"] = "external_device"
+        manifest["deck_kind"] = loaded.kind
         manifest["input_deck"] = str(orig_copy)
         manifest["converted_toml"] = str(conv_toml)
         manifest["compat_notes"] = loaded.notes

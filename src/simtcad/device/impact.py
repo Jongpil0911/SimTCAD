@@ -90,6 +90,10 @@ GAN_CAO_HOLE = ChynowethParams(a=8.53e6, b=1.48e7, c_T=3.23e-3, d_T=7.02e-4, T0=
 # electrons alpha = 2.11e9 exp(-3.689e7/E); holes beta = 4.39e6 exp(-1.80e7/E).
 GAN_JI_ELECTRON = ChynowethParams(a=2.11e9, b=3.689e7)
 GAN_JI_HOLE = ChynowethParams(a=4.39e6, b=1.80e7)
+# Ozbek & Baliga (2011) / Shi et al., Micromachines 13(5), 702 (2022) GaN Chynoweth model:
+# alpha_0 = 2.9e8 cm^-1, E_c = 3.4e7 V/cm.
+GAN_OZBEK_ELECTRON = ChynowethParams(a=2.9e8, b=3.4e7)
+GAN_OZBEK_HOLE = ChynowethParams(a=2.9e8, b=3.4e7)
 
 
 # --- 4H-SiC parameter sets --------------------------------------------------
@@ -198,6 +202,10 @@ class ImpactIonizationModel:
                 self.electron = self.electron or GAN_JI_ELECTRON
                 self.hole = self.hole or GAN_JI_HOLE
                 self.label = self.label or "GaN (Ji et al. 2019)"
+            elif name in ("ozbek", "ozbek2011", "baliga", "shi2022"):
+                self.electron = self.electron or GAN_OZBEK_ELECTRON
+                self.hole = self.hole or GAN_OZBEK_HOLE
+                self.label = self.label or "GaN (Ozbek & Baliga 2011)"
             else:
                 self.electron = self.electron or GAN_CAO_ELECTRON
                 self.hole = self.hole or GAN_CAO_HOLE

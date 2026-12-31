@@ -18,6 +18,15 @@ def main(argv: list[str] | None = None) -> int:
         from simtcad.notes.cli import main as notes_main
         return notes_main(actual[1:])
 
+    if actual and actual[0] == "editor":
+        ep = argparse.ArgumentParser(prog="simtcad editor", description="Launch SimTCAD browser 2D structure editor")
+        ep.add_argument("--host", default="127.0.0.1", help="Bind host (default 127.0.0.1)")
+        ep.add_argument("--port", type=int, default=8765, help="Bind port (default 8765)")
+        ep.add_argument("--open", action="store_true", help="Open the editor in the default web browser")
+        ea = ep.parse_args(actual[1:])
+        from simtcad.web.editor.server import serve_editor
+        return serve_editor(host=ea.host, port=ea.port, open_browser=ea.open)
+
     parser = argparse.ArgumentParser(prog="simtcad", description="SimTCAD Semiconductor TCAD CLI")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
@@ -40,6 +49,17 @@ def main(argv: list[str] | None = None) -> int:
     p_exp = sub.add_parser("export", help="Convert SimTCAD CSV/NPZ results to CSV, DF-ISE .plt, or VTK (.vtu/.vtk)")
     p_exp.add_argument("source", help="Source CSV curve file or NPZ field archive")
     p_exp.add_argument("output", help="Destination path (.csv, .plt, .vtu, or .vtk)")
+
+    p_vtk = sub.add_parser("export-vtk", help="Export device fields to VTK XML (.vtu/.vts) for ParaView")
+    p_vtk.add_argument("source", nargs="?", default=None,
+                       help="NPZ field archive with x, y, (z), psi, n, p, net_doping")
+    p_vtk.add_argument("-o", "--output", default=None, help="Output .vtu or .vts file (or directory with --case)")
+    p_vtk.add_argument("--case", choices=["diode3d", "mosfet3d", "mosfet3d_narrow", "mosfet2d", "all"], default=None,
+                       help="Run a built-in validation case and export it")
+    p_vtk.add_argument("--format", choices=["vtu", "vts"], default="vtu", help="VTK XML format for --case output")
+    p_vtk.add_argument("--length-unit", choices=["um", "nm", "cm"], default="um", help="Coordinate unit written to the file")
+    p_vtk.add_argument("--extrude-um", type=float, default=None, help="Extrude a 2D result along z by this thickness [um]")
+    p_vtk.add_argument("--extrude-layers", type=int, default=1, help="Number of z slabs used by --extrude-um")
 
     p_des = sub.add_parser("design", help="Run AI-assisted closed-loop device design")
     p_des.add_argument("goal", help='Natural-language target, e.g. "MOSFET Vth = 0.70 V"')
@@ -126,6 +146,29 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "shell":
         from simtcad.compat.repl import start_shell
         return start_shell(deck=args.deck, output_root=args.output, command=args.command)
+
+    if args.cmd == "export-vtk":
+        from simtcad.io.vtk_export import export_vtk as _export_vtk_rich
+
+        written: list[str] = []
+        try:
+            if args.case:
+                from simtcad.io.vtk_cases import run_case
+
+                out_dir = Path(args.output) if args.output else Path("results/viz3d")
+                cases = ["diode3d", "mosfet3d", "mosfet3d_narrow", "mosfet2d"] if args.case == "all" else [args.case]
+                for c in cases:
+                    written.extend(str(w) for w in run_case(c, out_dir, fmt=args.format))
+            else:
+                if not args.source or not args.output:
+                    parser.exit(2, "simtcad export-vtk: provide SOURCE and --output, or --case\n")
+                written.append(str(_export_vtk_rich(args.source, args.output, length_unit=args.length_unit,
+                                                    extrude_um=args.extrude_um,
+                                                    extrude_layers=args.extrude_layers)))
+        except (FileNotFoundError, ValueError, KeyError) as exc:
+            parser.exit(2, f"simtcad export-vtk: {exc}\n")
+        print(json.dumps({"exported": written}, indent=2))
+        return 0
 
     if args.cmd == "export":
         from simtcad.compat.exporters import export_iv_plt_from_csv, export_vtk

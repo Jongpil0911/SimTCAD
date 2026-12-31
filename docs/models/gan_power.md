@@ -48,20 +48,20 @@ PYTHONPATH=src python scripts/run_gan_power_validation.py   # writes design-stud
 No new quantitative match with the measured power-device data above was obtained in this step, so no
 comparison figure is published here. Status of each item:
 
-- **Field-plate breakdown (Micromachines 2022):** not matched. With the passivated-surface assumption the
+- **Field-plate breakdown (Shi et al., Micromachines 2022, measured):** unvalidated. With the passivated-surface assumption the
   no-FP device breaks down below the measured value, while every field-plate device stays below the
   ionization-integral criterion up to the sweep limit, so the measured ordering cannot be confirmed.
   The gate of the fabricated devices is formed after a gate-trench etch of unreported depth, and the
   measured Vth (-3.9 V) is much less negative than the simulated one for the nominal 25 nm Al0.20Ga0.80N
   barrier, which points to a recessed gate that is not described in the paper.
-- **Schottky p-GaN gate (Chen 2026, Electronics 2026):** not matched. The ideal Schottky-Mott Ni/p-GaN
+- **Schottky p-GaN gate (Chen 2026, Electronics 2026):** unvalidated. The ideal Schottky-Mott Ni/p-GaN
   contact gives a large hole barrier; real contacts are affected by interface states and Fermi-level
   pinning, which are not modeled. The Schottky transfer curves also show non-converged points and
   unphysical currents at negative gate bias.
-- **Ohmic p-GaN gate (Electronics 2026):** not matched. The simulated Vth is well below the measured
+- **Ohmic p-GaN gate (Electronics 2026):** unvalidated. The simulated Vth is well below the measured
   1.6-1.7 V; the active Mg concentration is not reported, and the ohmic gate injects a large gate current
   that makes the drain current negative at high gate bias.
-- **Dynamic Ron (Chang 2025):** not matched. The DC Ron is of the same order as the measured values, but
+- **Dynamic Ron (Chang 2025):** unvalidated. The DC Ron is of the same order as the measured values, but
   the simulated dynamic/DC ratio stays close to 1, far below the measured 1.27-1.44. The present model
   misses hot-electron injection into the buffer and surface/virtual-gate trapping, and the Al fraction of
   the barrier is not reported.
@@ -69,6 +69,11 @@ comparison figure is published here. Status of each item:
 Additional follow-up checks (a floating buffer bottom for the field-plate sweep, an open-access analytic
 field-plate model, and the sweep-history dependence of the Schottky p-GaN transfer curves) also gave no
 quantitative match. Their numbers and causes are stored locally under results/unvalidated/gan_power/.
+
+A later rerun of the field-plate breakdown with the Ozbek & Baliga (2011) GaN ionization coefficients and one
+substrate boundary condition for all four structures still did not reproduce the measured values and ordering
+consistently, so the field-plate breakdown remains unvalidated. The p-GaN gate threshold voltage and the
+dynamic on-resistance also remain unvalidated. No GaN power comparison figure or cross-section plot is published.
 
 ## 5. Paywalled References Worth Obtaining
 

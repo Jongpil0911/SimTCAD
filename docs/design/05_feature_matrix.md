@@ -11,7 +11,7 @@ The comparison below lists only facts that can be **verified directly** from eac
 
 | Item | **SimTCAD** (v0.1 → goal) | **DEVSIM** [1] | **Sandia Charon** [2] | **ViennaPS / ViennaLS** [3] |
 |---|---|---|---|---|
-| **Licence** | **Apache-2.0** (open source) | **Apache-2.0** (open source) | Open source (Sandia/BSD-style, C++ + Trilinos) | **MIT** (open source, TU Wien) |
+| **Licence** | **Apache-2.0** (open source) | **Apache-2.0** (open source) | Open source (Sandia/BSD-style, C++ + Trilinos) | **GPL-3.0** (open source, TU Wien; external process only) |
 | **Main language** | Python, with an optional Rust kernel and C ABI | C++ core + Python API | C++ + Trilinos + MPI | C++ (headers/libraries) + Python bindings |
 | **Workbench / sweeps** | `simtcad.flow` (TOML + `@param@`, DAG) | None (built directly as Python scripts) | None (XML/YAML + external scripts) | None (Python/C++ API calls) |
 | **Structure editing / meshing** | `simtcad.geom` (2D FVM; planned: OCCT + Gmsh + web UI) | Built-in 1D/2D structured mesh + Gmsh/Genius import | Exodus II (external Cubit/Trelis meshes) | Sparse level-set (ViennaLS) topography mesh |
@@ -26,7 +26,7 @@ The comparison below lists only facts that can be **verified directly** from eac
 
 ## 2. Strategic positioning of SimTCAD
 
-1. **Relation to DEVSIM and ViennaPS**: complementary tools and validation partners rather than competitors. Cross-checking the SimTCAD device solver against DEVSIM is planned, and ViennaPS/ViennaLS are planned as 2D/3D process topography engines.
+1. **Relation to DEVSIM and ViennaPS**: complementary tools and validation partners rather than competitors. Cross-checking the SimTCAD device solver against DEVSIM is planned, and ViennaPS/ViennaLS (GPL-3.0) are connected through an external-process bridge with file exchange only, so that no GPL code is linked into SimTCAD (Apache-2.0) ([bridge](../tools/viennaps_bridge.md)).
 2. **Differentiation**: SimTCAD keeps the intuitive usability of workbench-style, block-structured command decks (`.otd`/`.ots`) and aims to run existing TCAD decks with minimal changes, while building in a fully open Apache-2.0 licence, provider-agnostic LLM/MCP agents, ML surrogates and a browser-based GUI modeler from the start.
 
 ---

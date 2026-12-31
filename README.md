@@ -39,9 +39,9 @@ Its long-term goal is an open physics engine comparable to the end-to-end workfl
 
 | | Features |
 |---|---|
-| **Implemented** | 2D/3D drift-diffusion, Boltzmann/Fermi–Dirac statistics, GaN HEMT, transient and AC analysis, impact ionisation and tunnelling, 1D/2D process simulation, native decks, AI design agent, MCP server, DTCO flow (device simulation, BSIM4 fitting and ngspice inverter/ring-oscillator checks), non-volatile memory (SONOS/FeFET), SiC power devices, GaN power devices (field plates, buffer traps, dynamic on-resistance), Python design API, DTCO parasitic extraction, selective DEVSIM capability port, mixed-mode device-circuit simulation |
+| **Implemented** | 2D/3D drift-diffusion, Boltzmann/Fermi–Dirac statistics, GaN HEMT, transient and AC analysis, impact ionisation and tunnelling, 1D/2D process simulation, native decks, AI design agent, MCP server, DTCO flow (device simulation, BSIM4 fitting and ngspice inverter/ring-oscillator checks), non-volatile memory (SONOS/FeFET), SiC power devices, GaN power devices (field plates, buffer traps, dynamic on-resistance; field-plate breakdown, p-GaN gate Vth and dynamic Ron unvalidated), Python design API, DTCO parasitic extraction, selective DEVSIM capability port, mixed-mode device-circuit simulation, input-deck syntax compatibility (line-oriented device/process decks, 2D process decks, standalone structure scripts), hydrodynamic (energy-balance) transport, DOE / response-surface / Sobol sensitivity / Pareto optimization, reliability models (NBTI, HCI, TDDB), ViennaPS/ViennaLS external-process bridge, 3D unstructured tetrahedral mesh and solver, multilayer transfer-matrix optics, transient thermal solver, browser 2D structure editor (`simtcad editor`), VTK (.vtu/.vts) export for ParaView (`simtcad export-vtk`) |
 | **In development** | Self-heating (electrothermal), optical generation for solar cells and LEDs, FinFET, IGBT/superjunction, SiGe HBT, measured-data comparison and calibration, live design viewer |
-| **Planned** | Hydrodynamic transport and quantum corrections |
+| **Planned** | Quantum corrections |
 
 Features are marked as validated only where they match published literature or analytic theory.
 

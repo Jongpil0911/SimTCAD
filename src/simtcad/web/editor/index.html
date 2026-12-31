@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SimTCAD — 2D Structure Editor</title>
+<style>
+  :root {
+    --bg: #0f1419; --panel: #161d26; --panel2: #1c2531; --border: #2a3646;
+    --text: #e6edf3; --muted: #8b9bb0; --accent: #38bdf8; --accent2: #22c55e; --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  header { height: 46px; background: var(--panel); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; padding: 0 14px; font-size: 13px; }
+  .brand { font-weight: 700; letter-spacing: 0.4px; color: var(--accent); margin-right: 8px; }
+  select, input, button, textarea { background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 4px 8px; font-size: 12px; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: #0284c7; border-color: #0ea5e9; font-weight: 600; }
+  button.run { background: #15803d; border-color: #22c55e; font-weight: 600; }
+  button.active { background: #0369a1; border-color: var(--accent); }
+  main { flex: 1; display: grid; grid-template-columns: 220px 1fr 340px; min-height: 0; }
+  aside { background: var(--panel); border-right: 1px solid var(--border); padding: 10px; overflow-y: auto; font-size: 12px; }
+  aside.right { border-right: none; border-left: 1px solid var(--border); }
+  h3 { margin: 10px 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }
+  .tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .canvas-wrap { position: relative; background: #0b0f14; display: flex; flex-direction: column; min-width: 0; }
+  canvas { flex: 1; width: 100%; height: 100%; display: block; cursor: crosshair; }
+  .statusbar { height: 26px; background: var(--panel); border-top: 1px solid var(--border); padding: 0 12px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--muted); }
+  .item-list { display: flex; flex-direction: column; gap: 4px; }
+  .item { padding: 5px 7px; border: 1px solid var(--border); border-radius: 4px; background: var(--panel2); display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+  .item.sel { border-color: var(--accent); }
+  .badge { font-size: 10px; padding: 1px 5px; border-radius: 3px; background: #263445; color: var(--accent); }
+  .row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .row label { width: 82px; color: var(--muted); flex-shrink: 0; }
+  .row input, .row select { flex: 1; min-width: 0; }
+  textarea.code { width: 100%; height: 145px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; resize: vertical; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 6px; }
+  .tabs button { flex: 1; font-size: 11px; }
+  #ivChart { width: 100%; height: 130px; background: #0b0f14; border: 1px solid var(--border); border-radius: 5px; margin-top: 6px; }
+  .note { font-size: 11px; color: var(--muted); line-height: 1.4; }
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">SimTCAD Editor</span>
+  <select id="presetSel" title="Load starter preset">
+    <option value="pn_diode_2d">Preset: 2D PN Diode</option>
+    <option value="nmos_2d">Preset: 2D Planar NMOS</option>
+    <option value="schottky_2d">Preset: 2D Schottky Diode</option>
+  </select>
+  <button id="btnLoadPreset">Load Preset</button>
+  <button id="btnMesh">Preview Mesh</button>
+  <button id="btnRun" class="run">Run 2D Solver</button>
+  <select id="fieldSel" title="2D Field Overlay">
+    <option value="none">Overlay: Geometry</option>
+    <option value="psi">Overlay: Potential psi (V)</option>
+    <option value="log10_n">Overlay: log10(n)</option>
+    <option value="log10_p">Overlay: log10(p)</option>
+  </select>
+  <label style="margin-left:auto;display:flex;align-items:center;gap:4px;font-size:12px;">
+    <input type="checkbox" id="chkMesh" checked /> Mesh lines
+  </label>
+</header>
+
+<main>
+  <aside>
+    <h3>Draw Tools</h3>
+    <div class="tool-grid">
+      <button data-tool="select" class="active">Select</button>
+      <button data-tool="rect">+ Rect</button>
+      <button data-tool="polygon">+ Polygon</button>
+      <button data-tool="dope">+ Dope Box</button>
+      <button data-tool="refine">+ Refine Box</button>
+      <button data-tool="contact">+ Contact</button>
+    </div>
+    <p class="note" id="toolHint">Click an item to inspect or switch to + Rect / + Dope Box / + Refine Box and drag on canvas. For + Polygon, click vertices and double-click to finish.</p>
+
+    <h3>Regions</h3>
+    <div id="regionList" class="item-list"></div>
+
+    <h3>Dopings</h3>
+    <div id="dopingList" class="item-list"></div>
+
+    <h3>Contacts</h3>
+    <div id="contactList" class="item-list"></div>
+
+    <h3>Mesh Refinements</h3>
+    <div id="refineList" class="item-list"></div>
+  </aside>
+
+  <section class="canvas-wrap">
+    <canvas id="cv"></canvas>
+    <div class="statusbar">
+      <span id="coordInfo">x = 0.000 um, y = 0.000 um</span>
+      <span id="statusInfo">Ready — SimTCAD local server</span>
+    </div>
+  </section>
+
+  <aside class="right">
+    <h3>Device &amp; Mesh</h3>
+    <div class="row"><label>Name</label><input id="devName" value="pn_diode_2d" /></div>
+    <div class="row"><label>Max h (um)</label><input id="meshMax" type="number" step="0.01" value="0.05" /></div>
+
+    <h3>Selected Element</h3>
+    <div id="inspector"><p class="note">Select a region, doping, contact, or refinement on the left to edit or delete.</p></div>
+
+    <h3>Solver &amp; IV Sweep</h3>
+    <div class="row"><label>Sweep Contact</label><select id="sweepContact"></select></div>
+    <div class="row"><label>V start / stop</label><input id="vStart" type="number" step="0.1" value="0.0" /><input id="vStop" type="number" step="0.1" value="0.6" /></div>
+    <div class="row"><label>Steps</label><input id="vSteps" type="number" min="2" max="31" value="7" /></div>
+    <div id="solverSummary" class="note">Click <b>Run 2D Solver</b> to solve Poisson + Drift-Diffusion locally.</div>
+    <svg id="ivChart" viewBox="0 0 300 130"></svg>
+
+    <h3>Import / Export</h3>
+    <div class="tabs">
+      <button id="tabOts" class="active">.ots JSON</button>
+      <button id="tabPy">Python</button>
+      <button id="tabToml">TOML Deck</button>
+    </div>
+    <textarea id="ioBox" class="code" spellcheck="false"></textarea>
+    <div class="row" style="margin-top:6px;">
+      <button id="btnExport" class="primary" style="flex:1">Export</button>
+      <button id="btnImport" style="flex:1">Import (JSON / _dvs.cmd)</button>
+    </div>
+  </aside>
+</main>
+
+<script>
+const MAT_COLORS = {
+  Si: "rgba(56,189,248,0.28)", SiO2: "rgba(250,204,21,0.30)", SiN: "rgba(168,85,247,0.30)",
+  GaN: "rgba(52,211,153,0.30)", AlGaN: "rgba(45,212,191,0.30)", SiC: "rgba(251,146,60,0.30)",
+  Ge: "rgba(244,114,182,0.30)", GaAs: "rgba(248,113,113,0.30)"
+};
+let presets = {};
+let model = null;
+let meshPreview = null;
+let simResult = null;
+let activeTool = "select";
+let selected = null; // {group, idx}
+let dragStart = null, dragCur = null;
+let polyPts = [];
+let exportCache = { ots_json: "", python_script: "", deck_toml: "" };
+let activeTab = "ots_json";
+
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+
+function getBounds() {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const r of (model?.regions || [])) {
+    if (r.kind === "polygon") {
+      for (const [x, y] of r.points) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+    } else {
+      x0 = Math.min(x0, r.p0[0], r.p1[0]); y0 = Math.min(y0, r.p0[1], r.p1[1]);
+      x1 = Math.max(x1, r.p0[0], r.p1[0]); y1 = Math.max(y1, r.p0[1], r.p1[1]);
+    }
+  }
+  if (!isFinite(x0)) return { x0: 0, y0: 0, x1: 1, y1: 0.5 };
+  const padX = Math.max(0.15 * (x1 - x0), 0.1), padY = Math.max(0.15 * (y1 - y0), 0.08);
+  return { x0: x0 - padX, y0: y0 - padY, x1: x1 + padX, y1: y1 + padY };
+}
+
+function worldToScreen(wx, wy) {
+  const b = getBounds();
+  const pad = 42;
+  const w = cv.width - 2 * pad, h = cv.height - 2 * pad;
+  const scale = Math.min(w / (b.x1 - b.x0), h / (b.y1 - b.y0));
+  const ox = pad + (w - scale * (b.x1 - b.x0)) / 2;
+  const oy = pad + (h - scale * (b.y1 - b.y0)) / 2;
+  return [ox + (wx - b.x0) * scale, oy + (wy - b.y0) * scale, scale, ox, oy, b];
+}
+
+function screenToWorld(sx, sy) {
+  const [, , scale, ox, oy, b] = worldToScreen(0, 0);
+  const wx = Math.round(((sx - ox) / scale + b.x0) * 100) / 100;
+  const wy = Math.round(((sy - oy) / scale + b.y0) * 100) / 100;
+  return [wx, wy];
+}
+
+function heatColor(t) {
+  const c = Math.max(0, Math.min(1, t));
+  const r = Math.round(255 * Math.min(1, Math.max(0, 1.5 * c - 0.25)));
+  const g = Math.round(255 * Math.sin(Math.PI * c));
+  const b = Math.round(255 * Math.min(1, Math.max(0, 1.25 - 1.5 * c)));
+  return "rgba(" + r + "," + g + "," + b + ",0.78)";
+}
+
+function draw() {
+  const rect = cv.getBoundingClientRect();
+  if (cv.width !== rect.width || cv.height !== rect.height) {
+    cv.width = rect.width; cv.height = rect.height;
+  }
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  if (!model) return;
+
+  // Field heatmap overlay if requested
+  const fieldKey = document.getElementById("fieldSel").value;
+  if (simResult && fieldKey !== "none") {
+    const arr = fieldKey === "psi" ? simResult.psi_2d : (fieldKey === "log10_n" ? simResult.log10_n_2d : simResult.log10_p_2d);
+    const xs = simResult.x_um, ys = simResult.y_um;
+    let vmin = Infinity, vmax = -Infinity;
+    for (const row of arr) for (const v of row) { if (v < vmin) vmin = v; if (v > vmax) vmax = v; }
+    const span = Math.max(vmax - vmin, 1e-12);
+    for (let j = 0; j < ys.length - 1; j++) {
+      for (let i = 0; i < xs.length - 1; i++) {
+        const [sx0, sy0] = worldToScreen(xs[i], ys[j]);
+        const [sx1, sy1] = worldToScreen(xs[i + 1], ys[j + 1]);
+        const val = 0.25 * (arr[j][i] + arr[j][i + 1] + arr[j + 1][i] + arr[j + 1][i + 1]);
+        ctx.fillStyle = heatColor((val - vmin) / span);
+        ctx.fillRect(sx0, sy0, Math.ceil(sx1 - sx0), Math.ceil(sy1 - sy0));
+      }
+    }
+  }
+
+  // Regions
+  model.regions.forEach((r, idx) => {
+    const isSel = selected && selected.group === "regions" && selected.idx === idx;
+    ctx.fillStyle = fieldKey === "none" ? (MAT_COLORS[r.material] || "rgba(148,163,184,0.28)") : "rgba(0,0,0,0)";
+    ctx.strokeStyle = isSel ? "#38bdf8" : "#94a3b8";
+    ctx.lineWidth = isSel ? 2.5 : 1.2;
+    ctx.beginPath();
+    if (r.kind === "polygon") {
+      r.points.forEach(([x, y], i) => {
+        const [sx, sy] = worldToScreen(x, y);
+        if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      });
+      ctx.closePath();
+    } else {
+      const [sx0, sy0] = worldToScreen(r.p0[0], r.p0[1]);
+      const [sx1, sy1] = worldToScreen(r.p1[0], r.p1[1]);
+      ctx.rect(sx0, sy0, sx1 - sx0, sy1 - sy0);
+    }
+    ctx.fill();
+    ctx.stroke();
+  });
+
+  // Doping boxes
+  model.dopings.forEach((d, idx) => {
+    if (!Array.isArray(d.target)) return;
+    const [sx0, sy0] = worldToScreen(d.target[0], d.target[1]);
+    const [sx1, sy1] = worldToScreen(d.target[2], d.target[3]);
+    ctx.save();
+    ctx.setLineDash([5, 3]);
+    ctx.strokeStyle = (d.species === "boron" || d.species === "acceptor") ? "#f43f5e" : "#22c55e";
+    ctx.lineWidth = (selected && selected.group === "dopings" && selected.idx === idx) ? 2.5 : 1.2;
+    ctx.strokeRect(sx0, sy0, sx1 - sx0, sy1 - sy0);
+    ctx.restore();
+  });
+
+  // Mesh refinements
+  (model.mesh.refinements || []).forEach((ref, idx) => {
+    const [sx0, sy0] = worldToScreen(ref.box[0], ref.box[1]);
+    const [sx1, sy1] = worldToScreen(ref.box[2], ref.box[3]);
+    ctx.save();
+    ctx.setLineDash([2, 3]);
+    ctx.strokeStyle = "#f59e0b";
+    ctx.lineWidth = (selected && selected.group === "refinements" && selected.idx === idx) ? 2.5 : 1.2;
+    ctx.strokeRect(sx0, sy0, sx1 - sx0, sy1 - sy0);
+    ctx.restore();
+  });
+
+  // Mesh grid preview
+  if (document.getElementById("chkMesh").checked && meshPreview) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(148,163,184,0.18)";
+    ctx.lineWidth = 0.7;
+    const xs = meshPreview.x_um, ys = meshPreview.y_um;
+    const [sxL, syT] = worldToScreen(xs[0], ys[0]);
+    const [sxR, syB] = worldToScreen(xs[xs.length - 1], ys[ys.length - 1]);
+    for (const x of xs) { const [sx] = worldToScreen(x, 0); ctx.beginPath(); ctx.moveTo(sx, syT); ctx.lineTo(sx, syB); ctx.stroke(); }
+    for (const y of ys) { const [, sy] = worldToScreen(0, y); ctx.beginPath(); ctx.moveTo(sxL, sy); ctx.lineTo(sxR, sy); ctx.stroke(); }
+    ctx.restore();
+  }
+
+  // Drag / Polygon rubberband
+  if (dragStart && dragCur) {
+    const [sx0, sy0] = worldToScreen(dragStart[0], dragStart[1]);
+    const [sx1, sy1] = worldToScreen(dragCur[0], dragCur[1]);
+    ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.5;
+    ctx.strokeRect(sx0, sy0, sx1 - sx0, sy1 - sy0);
+  }
+  if (polyPts.length > 0) {
+    ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    polyPts.forEach(([x, y], i) => {
+      const [sx, sy] = worldToScreen(x, y);
+      if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+    });
+    ctx.stroke();
+  }
+}
+
+function renderLists() {
+  document.getElementById("devName").value = model.name;
+  document.getElementById("meshMax").value = model.mesh.max_size ?? 0.05;
+
+  const mkList = (elId, arr, group, labelFn, badgeFn) => {
+    const el = document.getElementById(elId);
+    el.innerHTML = "";
+    arr.forEach((item, idx) => {
+      const div = document.createElement("div");
+      div.className = "item" + (selected && selected.group === group && selected.idx === idx ? " sel" : "");
+      div.innerHTML = "<span>" + labelFn(item, idx) + "</span><span class='badge'>" + badgeFn(item) + "</span>";
+      div.onclick = () => { selected = { group, idx }; renderLists(); renderInspector(); draw(); };
+      el.appendChild(div);
+    });
+  };
+  mkList("regionList", model.regions, "regions", r => r.name, r => r.material);
+  mkList("dopingList", model.dopings, "dopings", (d, i) => d.species + " #" + (i + 1), d => (d.conc || d.peak || 0).toExponential(1));
+  mkList("contactList", model.contacts, "contacts", c => c.name, c => c.kind);
+  mkList("refineList", model.mesh.refinements || [], "refinements", (r, i) => "box #" + (i + 1), r => r.max_size + " um");
+
+  const sw = document.getElementById("sweepContact");
+  const cur = sw.value;
+  sw.innerHTML = model.contacts.map(c => "<option value='" + c.name + "'>" + c.name + "</option>").join("");
+  if (cur && model.contacts.some(c => c.name === cur)) sw.value = cur;
+}
+
+function renderInspector() {
+  const box = document.getElementById("inspector");
+  if (!selected) { box.innerHTML = "<p class='note'>Select an element to edit.</p>"; return; }
+  const arr = selected.group === "refinements" ? model.mesh.refinements : model[selected.group];
+  const item = arr[selected.idx];
+  if (!item) { selected = null; return; }
+  box.innerHTML = "<textarea id='propJson' class='code' style='height:110px'>" + JSON.stringify(item, null, 2) + "</textarea>" +
+    "<div class='row' style='margin-top:6px'><button id='btnApplyProp' class='primary' style='flex:1'>Apply</button>" +
+    "<button id='btnDelProp' style='flex:1'>Delete</button></div>";
+  document.getElementById("btnApplyProp").onclick = () => {
+    try { arr[selected.idx] = JSON.parse(document.getElementById("propJson").value); renderLists(); draw(); }
+    catch (e) { alert("Invalid JSON: " + e.message); }
+  };
+  document.getElementById("btnDelProp").onclick = () => {
+    arr.splice(selected.idx, 1); selected = null; renderLists(); renderInspector(); draw();
+  };
+}
+
+function drawIvChart(pts) {
+  const svg = document.getElementById("ivChart");
+  if (!pts || pts.length < 2) { svg.innerHTML = ""; return; }
+  const vs = pts.map(p => p.V), is = pts.map(p => Math.abs(p.I_A_cm));
+  const v0 = Math.min(...vs), v1 = Math.max(...vs);
+  const imax = Math.max(...is, 1e-18);
+  const mapX = v => 34 + 250 * ((v - v0) / Math.max(v1 - v0, 1e-9));
+  const mapY = val => 112 - 96 * (val / imax);
+  const poly = pts.map(p => mapX(p.V).toFixed(1) + "," + mapY(Math.abs(p.I_A_cm)).toFixed(1)).join(" ");
+  svg.innerHTML = "<line x1='34' y1='112' x2='284' y2='112' stroke='#334155'/>" +
+    "<line x1='34' y1='16' x2='34' y2='112' stroke='#334155'/>" +
+    "<polyline fill='none' stroke='#38bdf8' stroke-width='2' points='" + poly + "'/>" +
+    "<text x='155' y='126' fill='#8b9bb0' font-size='9' text-anchor='middle'>Bias V (" + v0.toFixed(2) + " to " + v1.toFixed(2) + " V)</text>" +
+    "<text x='40' y='14' fill='#22c55e' font-size='9'>max |I| = " + imax.toExponential(2) + " A/cm</text>";
+}
+
+async function apiPost(url, payload) {
+  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Request failed");
+  return data;
+}
+
+document.querySelectorAll("[data-tool]").forEach(btn => {
+  btn.onclick = () => {
+    activeTool = btn.dataset.tool;
+    polyPts = [];
+    document.querySelectorAll("[data-tool]").forEach(b => b.classList.toggle("active", b === btn));
+  };
+});
+
+cv.addEventListener("mousemove", e => {
+  const r = cv.getBoundingClientRect();
+  const [wx, wy] = screenToWorld(e.clientX - r.left, e.clientY - r.top);
+  document.getElementById("coordInfo").textContent = "x = " + wx.toFixed(3) + " um, y = " + wy.toFixed(3) + " um";
+  if (dragStart) { dragCur = [wx, wy]; draw(); }
+});
+
+cv.addEventListener("mousedown", e => {
+  const r = cv.getBoundingClientRect();
+  const pt = screenToWorld(e.clientX - r.left, e.clientY - r.top);
+  if (activeTool === "polygon") { polyPts.push(pt); draw(); return; }
+  if (["rect", "dope", "refine", "contact"].includes(activeTool)) { dragStart = pt; dragCur = pt; }
+});
+
+cv.addEventListener("dblclick", () => {
+  if (activeTool === "polygon" && polyPts.length >= 3) {
+    model.regions.push({ name: "poly_" + (model.regions.length + 1), kind: "polygon", points: polyPts.slice(), material: "Si", priority: model.regions.length });
+    polyPts = []; renderLists(); draw();
+  }
+});
+
+cv.addEventListener("mouseup", () => {
+  if (!dragStart || !dragCur) return;
+  const x0 = Math.min(dragStart[0], dragCur[0]), y0 = Math.min(dragStart[1], dragCur[1]);
+  const x1 = Math.max(dragStart[0], dragCur[0]), y1 = Math.max(dragStart[1], dragCur[1]);
+  dragStart = null; dragCur = null;
+  if (Math.abs(x1 - x0) < 0.01 && Math.abs(y1 - y0) < 0.01) { draw(); return; }
+  if (activeTool === "rect") {
+    model.regions.push({ name: "reg_" + (model.regions.length + 1), kind: "rect", p0: [x0, y0], p1: [x1, y1], material: "Si", priority: model.regions.length });
+  } else if (activeTool === "dope") {
+    model.dopings.push({ target: [x0, y0, x1, y1], species: "phosphorus", profile: "uniform", conc: 1e18 });
+  } else if (activeTool === "refine") {
+    model.mesh.refinements.push({ box: [x0, y0, x1, y1], max_size: 0.02 });
+  } else if (activeTool === "contact") {
+    model.contacts.push({ name: "c_" + (model.contacts.length + 1), kind: "ohmic", at: [x0, y0, x1, y1] });
+  }
+  renderLists(); draw();
+});
+
+document.getElementById("devName").onchange = e => { model.name = e.target.value; };
+document.getElementById("meshMax").onchange = e => { model.mesh.max_size = parseFloat(e.target.value); };
+document.getElementById("chkMesh").onchange = draw;
+document.getElementById("fieldSel").onchange = draw;
+
+document.getElementById("btnLoadPreset").onclick = () => {
+  const k = document.getElementById("presetSel").value;
+  model = JSON.parse(JSON.stringify(presets[k]));
+  selected = null; simResult = null; meshPreview = null;
+  renderLists(); renderInspector(); draw();
+};
+
+document.getElementById("btnMesh").onclick = async () => {
+  try {
+    document.getElementById("statusInfo").textContent = "Building mesh...";
+    meshPreview = await apiPost("/api/mesh-preview", { model });
+    document.getElementById("statusInfo").textContent = "Mesh: " + meshPreview.nx + " x " + meshPreview.ny + " (" + meshPreview.n_nodes + " nodes)";
+    draw();
+  } catch (e) { document.getElementById("statusInfo").textContent = "Error: " + e.message; }
+};
+
+document.getElementById("btnRun").onclick = async () => {
+  try {
+    document.getElementById("statusInfo").textContent = "Running local DeviceSolver2D...";
+    const sweep = {
+      contact: document.getElementById("sweepContact").value,
+      v_start: parseFloat(document.getElementById("vStart").value),
+      v_stop: parseFloat(document.getElementById("vStop").value),
+      n_steps: parseInt(document.getElementById("vSteps").value, 10),
+    };
+    simResult = await apiPost("/api/run", { model, sweep });
+    meshPreview = { x_um: simResult.x_um, y_um: simResult.y_um, nx: simResult.nx, ny: simResult.ny, n_nodes: simResult.nx * simResult.ny };
+    document.getElementById("fieldSel").value = "psi";
+    document.getElementById("solverSummary").textContent = "Converged: " + simResult.converged + " | psi: [" + simResult.psi_min_V.toFixed(3) + ", " + simResult.psi_max_V.toFixed(3) + "] V";
+    document.getElementById("statusInfo").textContent = "Solved (" + simResult.nx + "x" + simResult.ny + ")";
+    drawIvChart(simResult.iv_sweep);
+    draw();
+  } catch (e) { document.getElementById("statusInfo").textContent = "Solve error: " + e.message; }
+};
+
+document.getElementById("btnExport").onclick = async () => {
+  try {
+    exportCache = await apiPost("/api/export", { model });
+    document.getElementById("ioBox").value = exportCache[activeTab];
+    document.getElementById("statusInfo").textContent = "Exported .ots / Python / TOML";
+  } catch (e) { document.getElementById("statusInfo").textContent = "Export error: " + e.message; }
+};
+
+document.getElementById("btnImport").onclick = async () => {
+  try {
+    const out = await apiPost("/api/import", { payload: document.getElementById("ioBox").value, format: "auto" });
+    model = out.model; selected = null; simResult = null; meshPreview = null;
+    renderLists(); renderInspector(); draw();
+    document.getElementById("statusInfo").textContent = "Imported structure: " + model.name;
+  } catch (e) { document.getElementById("statusInfo").textContent = "Import error: " + e.message; }
+};
+
+[["tabOts", "ots_json"], ["tabPy", "python_script"], ["tabToml", "deck_toml"]].forEach(([id, key]) => {
+  document.getElementById(id).onclick = () => {
+    activeTab = key;
+    ["tabOts", "tabPy", "tabToml"].forEach(t => document.getElementById(t).classList.toggle("active", t === id));
+    document.getElementById("ioBox").value = exportCache[key] || "";
+  };
+});
+
+window.addEventListener("resize", draw);
+
+fetch("/api/presets").then(r => r.json()).then(d => {
+  presets = d.presets;
+  model = JSON.parse(JSON.stringify(presets.pn_diode_2d));
+  renderLists(); renderInspector(); draw();
+});
+</script>
+</body>
+</html>

@@ -369,8 +369,28 @@ class SolveResult:
         dest = Path(out) if out is not None else Path(f"field_{field}{ext}")
         return _plot_field_array(self.x, self.y, fdict[field], field, dest, use_plotly)
 
-    def to_vtk(self, path: str | Path) -> Path:
-        """Export 2D fields to VTK XML (.vtu) or legacy ASCII (.vtk)."""
+    def to_vtk(
+        self,
+        path: str | Path,
+        *,
+        rich: bool = True,
+        length_unit: str = "um",
+        extrude_um: float | None = None,
+        extrude_layers: int = 1,
+    ) -> Path:
+        """Export fields to VTK XML for ParaView.
+
+        By default (.vtu / .vts) writes the full field set of
+        simtcad.io.vtk_export: psi, n, p, log10(n), log10(p), E vector,
+        |E|, net doping, signed-log doping, region and contact ids, and
+        quasi-Fermi potentials. Legacy ASCII .vtk keeps the original writer.
+        rich=False selects the original minimal .vtu writer.
+        """
+        if rich and Path(path).suffix.lower() in (".vtu", ".vts"):
+            from simtcad.io.vtk_export import export_vtk as export_vtk_rich
+
+            return export_vtk_rich(self.raw, path, length_unit=length_unit,
+                                   extrude_um=extrude_um, extrude_layers=extrude_layers)
         return export_vtk(path, self.fields_dict())
 
 
@@ -525,10 +545,10 @@ class SweepResult:
                 datasets[f"{k} OuterVoltage"] = np.full(len(self.voltages), float(val), dtype=np.float64)
         return export_plt(path, datasets)
 
-    def to_vtk(self, path: str | Path) -> Path:
-        """Export the last bias point's 2D/3D fields to VTK XML (.vtu) or legacy (.vtk)."""
+    def to_vtk(self, path: str | Path, **kwargs: Any) -> Path:
+        """Export the last bias point's 2D/3D fields to VTK XML (.vtu/.vts) or legacy (.vtk)."""
         if self.last_state is not None:
-            out = self.last_state.to_vtk(path)
+            out = self.last_state.to_vtk(path, **kwargs)
             self._calibration_sidecar(out)
             return out
         if self.fields_path is not None and self.fields_path.is_file():

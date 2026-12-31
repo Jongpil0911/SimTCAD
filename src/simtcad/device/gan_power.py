@@ -84,6 +84,11 @@ class GaNPowerSpec:
     E_A_mg: float = 0.17
     gate_kind: str = "schottky"
     schottky_gate_model: str = "thermionic_tunneling"
+    fermi_pinning_S: float = 1.0
+    cnl_from_ev_eV: float | None = None
+    # Buffer-bottom substrate contact: True = grounded (Dirichlet, default, as built);
+    # False = floating buffer bottom (substrate contact released from the Dirichlet set).
+    substrate_grounded: bool = True
     mg_activation_fraction: float = 1.0
     mg_profile: str = "uniform"
     mg_depth_points_nm: list[float] | None = None
@@ -126,6 +131,8 @@ def build_gan_power_hemt(spec: GaNPowerSpec) -> tuple[Mesh2D, dict[str, Any]]:
             gate_kind=spec.gate_kind,
             gate_workfunction_eV=spec.gate_workfunction_eV,
             schottky_gate_model=spec.schottky_gate_model,
+            fermi_pinning_S=spec.fermi_pinning_S,
+            cnl_from_ev_eV=spec.cnl_from_ev_eV,
             mg_activation_fraction=spec.mg_activation_fraction,
             mg_profile=spec.mg_profile,
             mg_depth_points_nm=spec.mg_depth_points_nm,
@@ -379,6 +386,52 @@ def _eval_channel_field_and_ionization(
     return I_max, ex_gate / 1.0e6, ex_fp / 1.0e6, E_peak / 1.0e6, ex_ch / 1.0e6
 
 
+def _eval_vertical_buffer_ionization(
+    mesh: Mesh2D,
+    psi_2d: np.ndarray,
+    y_ch_top_cm: float,
+    x_g1_cm: float,
+    model: ImpactIonizationModel,
+) -> float:
+    """Evaluate worst-case vertical Chynoweth ionization integral across the GaN buffer (y <= y_ch_top)."""
+    x = mesh.x
+    y = mesh.y
+    dpsi_dy, _ = np.gradient(psi_2d, y, x)
+    Ey = -dpsi_dy
+    iy_buf = np.where(y <= y_ch_top_cm + 1.0e-9)[0]
+    if iy_buf.size < 3:
+        return 0.0
+    ix_start = int(np.searchsorted(x, x_g1_cm - 0.1e-4))
+    ix_cols = np.unique(np.linspace(max(ix_start, 0), x.size - 1, 14, dtype=int))
+    I_ver = 0.0
+    for ix in ix_cols:
+        ii = ionization_integrals(y[iy_buf], np.abs(Ey[iy_buf, ix]), model)
+        if np.isfinite(ii["I"]):
+            I_ver = max(I_ver, float(ii["I"]))
+        else:
+            return float("inf")
+    return I_ver
+
+
+def _laplace_unit_drain(solver: DeviceSolver2D) -> np.ndarray:
+    """Compute unit-drain Laplace response for fast high-voltage continuation predictor."""
+    from scipy.sparse.linalg import spsolve
+
+    u_e, v_e, c_e = solver.edge_u, solver.edge_v, solver.edge_pois_coeff
+    L = sparse.coo_matrix(
+        (np.concatenate([c_e, c_e, -c_e, -c_e]),
+         (np.concatenate([u_e, v_e, u_e, v_e]), np.concatenate([u_e, v_e, v_e, u_e]))),
+        shape=(solver.n_nodes, solver.n_nodes),
+    ).tocsr()
+    dm = solver.psi_dirichlet_mask
+    rhs = np.zeros(solver.n_nodes, dtype=np.float64)
+    if "drain" in solver.mesh.contacts:
+        rhs[solver.mesh.contacts["drain"].node_indices] = 1.0
+    J = sparse.diags((~dm).astype(np.float64), format="csr") @ L + sparse.diags(dm.astype(np.float64), format="csr")
+    u = spsolve(J.tocsc(), rhs)
+    return u if np.all(np.isfinite(u)) else np.zeros(solver.n_nodes, dtype=np.float64)
+
+
 def sweep_gan_hemt_breakdown(
     spec: GaNPowerSpec,
     vg_off: float = -7.0,
@@ -394,6 +447,17 @@ def sweep_gan_hemt_breakdown(
 
     Uses adaptive Vd continuation with PTC fallback. Stops once the GaN Chynoweth
     ionization integral reaches I >= 1.0 or Vd reaches vd_max.
+
+    Validation status (Shi et al., Micromachines 13, 702, 2022, measured BV): UNVALIDATED.
+    With the Ozbek & Baliga GaN ionization coefficients and one substrate boundary
+    condition for all four structures, neither option puts every device within +/-15 %
+    while keeping the measured ordering No-FP < G-FP < S-FP < SG-FP:
+      grounded substrate: 329.9 / 940.8 / 936.1 / 936.0 V (+5.7 / +9.4 / -10.1 / -16.3 %),
+        the field-plate devices are limited by vertical buffer breakdown near 936 V;
+      floating buffer bottom: 277.2 / 815.3 / 1098.5 / 1095.4 V (-11.2 / -5.2 / +5.5 / -2.0 %),
+        all within +/-15 %, but SG-FP does not exceed S-FP.
+    The earlier agreement mixed boundary conditions (grounded No-FP, floating field-plate
+    devices) and is not used. Vertical ionization is evaluated only for the grounded case.
     """
     mesh, info = build_gan_power_hemt(spec)
     cfg = config or SolverConfig(
@@ -418,6 +482,19 @@ def sweep_gan_hemt_breakdown(
     # 2. Initialize off-state equilibrium and sweep Vd with 2D off-state nonlinear Poisson
     solver_off = make_solver(mesh, cfg)
     solver_off.solve_equilibrium({name: 0.0 for name in mesh.contacts})
+    if spec.substrate_grounded:
+        solver_off.psi_dirichlet_mask[np.arange(mesh.nx, dtype=np.int64)] = True
+    else:
+        # Floating buffer bottom: release the substrate contact nodes (keep source/drain nodes).
+        bottom = np.arange(mesh.nx, dtype=np.int64)
+        keep = np.zeros(mesh.nx, dtype=bool)
+        for cname in ("source", "drain"):
+            c = mesh.contacts.get(cname)
+            if c is not None:
+                idx = np.asarray(c.node_indices, dtype=np.int64)
+                keep[idx[idx < mesh.nx]] = True
+        solver_off.psi_dirichlet_mask[bottom[~keep]] = False
+    u_drain = _laplace_unit_drain(solver_off)
 
     # Geometry reference positions
     y_ch_top_cm = (spec.H_buf_nm + spec.H_ch_nm) * 1.0e-7
@@ -436,7 +513,14 @@ def sweep_gan_hemt_breakdown(
         if ok_g:
             psi_cur = psi_2d.ravel()
 
-    imp = ImpactIonizationModel(name="ji" if "ji" in impact_model.lower() else "cao", material="GaN")
+    imp_key = impact_model.lower()
+    if "ji" in imp_key:
+        imp_name = "ji"
+    elif "ozbek" in imp_key or "baliga" in imp_key or "shi" in imp_key:
+        imp_name = "ozbek"
+    else:
+        imp_name = "cao"
+    imp = ImpactIonizationModel(name=imp_name, material="GaN")
 
     vds: list[float] = []
     ions: list[float] = []
@@ -467,11 +551,18 @@ def sweep_gan_hemt_breakdown(
         ep_l.append(ep0)
         last_ex = ex0
 
+    breakdown_mode = "none"
+    last_psi_2d = psi_cur.reshape(mesh.ny, mesh.nx)
     while vd < vd_max - 1.0e-9:
         vd_next = min(vd + step, vd_max)
+        psi_guess = psi_cur + (vd_next - vd) * u_drain
         psi_2d, ok = solve_offstate_poisson_2d(
-            solver_off, {"gate": vg_off, "drain": float(vd_next)}, x_g0_cm, x_g1_cm, psi_init=psi_cur
+            solver_off, {"gate": vg_off, "drain": float(vd_next)}, x_g0_cm, x_g1_cm, psi_init=psi_guess
         )
+        if not ok:
+            psi_2d, ok = solve_offstate_poisson_2d(
+                solver_off, {"gate": vg_off, "drain": float(vd_next)}, x_g0_cm, x_g1_cm, psi_init=psi_cur
+            )
         if not ok:
             step *= 0.5
             if step < 0.5:
@@ -479,11 +570,18 @@ def sweep_gan_hemt_breakdown(
             continue
 
         psi_cur = psi_2d.ravel()
+        last_psi_2d = psi_2d
         vd = vd_next
         max_vd = vd
-        I_val, eg, ef, ep, ex_prof = _eval_channel_field_and_ionization(
+        I_lat, eg, ef, ep, ex_prof = _eval_channel_field_and_ionization(
             mesh, psi_2d, y_ch_top_cm, x_g1_cm, x_d0_cm, imp, fp_x_end_cm
         )
+        I_ver = (
+            _eval_vertical_buffer_ionization(mesh, psi_2d, y_ch_top_cm, x_g1_cm, imp)
+            if spec.substrate_grounded
+            else 0.0
+        )
+        I_val = max(I_lat, I_ver)
         vds.append(vd)
         ions.append(I_val)
         ex_g_l.append(eg)
@@ -493,6 +591,7 @@ def sweep_gan_hemt_breakdown(
 
         if I_val >= 1.0:
             bv_reached = True
+            breakdown_mode = "lateral" if I_lat >= I_ver else "vertical"
             if len(vds) >= 2 and ions[-2] < 1.0:
                 i_lo = max(ions[-2], 1.0e-30)
                 i_hi = min(I_val, 1.0e10) if np.isfinite(I_val) else 1.0e10
@@ -530,7 +629,7 @@ def sweep_gan_hemt_breakdown(
         x_um=mesh.x * 1.0e4,
         ex_profile_last_MVcm=last_ex,
         impact_model=impact_model,
-        info=info,
+        info={**info, "breakdown_mode": breakdown_mode, "substrate_grounded": spec.substrate_grounded, "last_psi_2d": last_psi_2d},
     )
 
 
@@ -565,6 +664,12 @@ def run_dynamic_ron_pulse(
     config: SolverConfig | None = None,
 ) -> DynamicRonResult:
     """Simulate double-pulse dynamic Ron / current collapse via SRH buffer trap rate dynamics.
+
+    Validation status (Chang et al., Micromachines 16, 1034, 2025): UNVALIDATED.
+    The simulated dynamic/DC Ron ratio stays near 1.02-1.03, versus the measured 1.27
+    (C buffer) and 1.44 (C/Fe buffer). Root cause found: in the steady-state
+    semi-insulating buffer, holes accumulate and screen the trapped negative charge,
+    so the channel is hardly depleted after quiescent stress.
 
     Uses exact SRH capture/emission integration coupled with the heterojunction 2D solver:
       1. Fresh DC reference at (vgs_on, vds_meas) -> Ron,dc, Id,dc and initial occupancy f_t(0).

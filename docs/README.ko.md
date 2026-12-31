@@ -24,6 +24,11 @@
 - [4H-SiC 전력 소자](models/sic_power_ko.md)
 - [GaN 전력 HEMT 설계](models/gan_power_ko.md)
 - [자기발열과 채널 열저항](selfheat.md)
+- [Hydrodynamic (에너지 균형) 수송 모델](models/hydrodynamic_ko.md)
+- [소자 신뢰성 모델 (NBTI, HCI, TDDB)](models/reliability_ko.md)
+- [3D 비정렬 사면체 메쉬와 FVM 솔버](models/unstructured3d_ko.md)
+- [다층 전달행렬법(TMM) 광학](models/tmm_optics_ko.md)
+- [과도 격자 열해석 솔버와 패키지 RC 네트워크](models/thermal_transient_ko.md)
 
 ## tools/ — 작업 도구
 - [SimTCAD 라이선스 분류(triage) 도구](tools/triage_ko.md)
@@ -31,5 +36,12 @@
 - [병렬 시뮬레이션 스윕](tools/parallel_ko.md)
 - [DEVSIM 기능의 선택적 이식](tools/devsim_port_ko.md)
 - [혼합모드 소자-회로 시뮬레이션](tools/mixed_mode_ko.md)
+- [기존 TCAD 덱 호환 실행·대화형 셸·출력 형식 가이드](compat_ko.md)
+- [실험계획법(DOE), 반응표면, 전역 민감도와 파레토 최적화](tools/doe_ko.md)
+- [ViennaPS / ViennaLS 외부 프로세스 브리지](tools/viennaps_bridge_ko.md)
+- [브라우저 2D 구조 편집기](tools/web_editor_ko.md)
+
+## guides/ — 사용 가이드
+- [VTK 내보내기와 ParaView를 이용한 3D 시각화](guides/visualization_ko.md)
 
 그림은 `figures/`, 다이어그램은 `diagrams/`에 있어요. `.excalidraw` 파일은 excalidraw.com에서 열어 고칠 수 있어요.

@@ -162,6 +162,17 @@ class SolverResult:
                 return float(np.sum(self.vol_n[mask, ix] * n_cut[mask]) / dx_col)
         return float(np.trapezoid(n_cut[mask], y[mask]))
 
+    def to_vtk(self, path, *, length_unit: str = "um", extrude_um=None, extrude_layers: int = 1):
+        """Export this bias point to VTK XML (.vtu or .vts) for ParaView.
+
+        See simtcad.io.vtk_export for the list of written point-data arrays.
+        """
+        from simtcad.io.vtk_export import export_vtk as _export_vtk_rich
+
+        return _export_vtk_rich(self, path, length_unit=length_unit,
+                                extrude_um=extrude_um, extrude_layers=extrude_layers)
+
+
 
 _GL16_X, _GL16_W = np.polynomial.legendre.leggauss(16)
 _GL16_U = 0.5 * (_GL16_X + 1.0)
@@ -1136,12 +1147,7 @@ class DeviceSolver2D:
                         iy_in = int(iy_k) - 1 if iy_k > 0 else min(int(iy_k) + 1, ny_m - 1)
                         nbrs[k_i] = iy_in * nx_m + int(ix_k)
                         dists[k_i] = max(abs(float(y_m[iy_k] - y_m[iy_in])), 1.0e-8)
-                if c.barrier_height_eV is not None:
-                    pb_arr = np.full(idx_s.size, float(c.barrier_height_eV), dtype=np.float64)
-                elif c.workfunction_eV is not None:
-                    pb_arr = float(c.workfunction_eV) - self.node_chi[idx_s]
-                else:
-                    pb_arr = np.full(idx_s.size, 1.0, dtype=np.float64)
+                pb_arr = self._contact_schottky_phi_bn(c, idx_s)
                 robin_nodes_l.append(idx_s)
                 robin_len_l.append(lengths)
                 robin_vrn_l.append(np.full(idx_s.size, float(getattr(c, "v_rn", 2.0e7)), dtype=np.float64))
@@ -1180,6 +1186,33 @@ class DeviceSolver2D:
             self._srobin_nodes = np.array([], dtype=np.int64)
             self._srobin_si = np.array([], dtype=np.int64)
 
+    def _contact_schottky_phi_bn(self, c: Contact, idx: np.ndarray) -> np.ndarray:
+        """Compute electron Schottky barrier height phi_Bn [eV] with Cowley-Sze Fermi-level pinning.
+
+        Validation status of the Schottky p-GaN gate Vth: UNVALIDATED. The ideal
+        Schottky-Mott Ni/p-GaN contact gives a hole barrier of about 2.35 eV, versus
+        about 0.6-1.1 eV reported for real contacts; the optional Cowley-Sze pinning
+        (fermi_pinning_S < 1) is an experiment, not a calibrated model. The Robin
+        Jacobian includes finite-difference dpsi terms of the barrier lowering, but
+        p-GaN gate sweeps still fail to converge around Vg = 2 V and the extracted
+        Vth depends on the sweep direction.
+
+        When fermi_pinning_S < 1.0 and cnl_from_ev_eV is provided:
+            phi_Bn = S * (Phi_M - chi) + (1 - S) * (Eg - E_CNL_from_Ev)
+            phi_Bp = Eg - phi_Bn = S * (Eg + chi - Phi_M) + (1 - S) * E_CNL_from_Ev
+        """
+        idx_a = np.asarray(idx, dtype=np.int64)
+        if c.barrier_height_eV is not None:
+            return np.full(idx_a.size, float(c.barrier_height_eV), dtype=np.float64)
+        if c.workfunction_eV is not None:
+            phi_mott = float(c.workfunction_eV) - self.node_chi[idx_a]
+            S = float(getattr(c, "fermi_pinning_S", 1.0))
+            cnl = getattr(c, "cnl_from_ev_eV", None)
+            if S < 1.0 and cnl is not None:
+                return S * phi_mott + (1.0 - S) * (self.node_Eg[idx_a] - float(cnl))
+            return np.asarray(phi_mott, dtype=np.float64)
+        return np.full(idx_a.size, 1.0, dtype=np.float64)
+
     def _contact_dirichlet_values(
         self, biases: dict[str, float]
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -1193,12 +1226,7 @@ class DeviceSolver2D:
             elif c.kind == "gate":
                 psi_bc[c.node_indices] = vb - c.workfunction_shift
             elif c.kind == "schottky":
-                if c.barrier_height_eV is not None:
-                    phi_b = float(c.barrier_height_eV)
-                elif c.workfunction_eV is not None:
-                    phi_b = float(c.workfunction_eV) - self.node_chi[c.node_indices]
-                else:
-                    phi_b = 1.0
+                phi_b = self._contact_schottky_phi_bn(c, c.node_indices)
                 psi_bc[c.node_indices] = self._E_c0_base[c.node_indices] - phi_b + vb
                 if not getattr(c, "schottky_blocking", True):
                     idx = c.node_indices[self.schottky_thermionic_mask[c.node_indices]]
@@ -1211,8 +1239,8 @@ class DeviceSolver2D:
 
     def _eval_schottky_robin_terms(
         self, psi: np.ndarray, n: np.ndarray, p: np.ndarray
-    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-        """Return (r_si, In_sr, Ip_sr, dIn_dn, dIp_dp, flux_mag_n_p) for Robin Schottky nodes.
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, tuple[np.ndarray, np.ndarray]]:
+        """Return (r_si, In_sr, Ip_sr, dIn_dn, dIp_dp, (dIn_dpsi_nbr, dIp_dpsi_nbr)) for Robin Schottky nodes.
 
         In_sr = Q_E * L_c * v_rn_eff * (n - n_0)  (enters F_n with minus sign)
         Ip_sr = Q_E * L_c * v_rp_eff * (p - p_0)  (enters F_p with plus sign)
@@ -1220,32 +1248,39 @@ class DeviceSolver2D:
         r_nodes = self._srobin_nodes
         r_si = self._srobin_si
         vt = self.V_T
-        E_s = np.abs(psi[r_nodes] - psi[self._srobin_nbr]) / self._srobin_dist
-        # Image-force barrier lowering: sqrt(q * E_s / (4 * pi * eps_0 * eps_r)) [eV]
-        dphi_ifbl = np.sqrt(
-            np.maximum(Q_E * E_s / (4.0 * np.pi * 8.8541878128e-14 * self._srobin_eps), 0.0)
-        )
+        dpsi_rn = psi[r_nodes] - psi[self._srobin_nbr]
+        E_s = np.abs(dpsi_rn) / self._srobin_dist
+        sgn_dpsi = np.where(dpsi_rn >= 0.0, 1.0, -1.0)
         phi_bn = np.maximum(self._srobin_phib, 0.05)
         phi_bp = np.maximum(self.node_Eg[r_nodes] - self._srobin_phib, 0.05)
-        dphi_n = np.minimum(dphi_ifbl, 0.35 * phi_bn)
-        dphi_p = np.minimum(dphi_ifbl, 0.35 * phi_bp)
-        phi_bn_eff = np.maximum(phi_bn - dphi_n, 0.05)
-        phi_bp_eff = np.maximum(phi_bp - dphi_p, 0.05)
 
-        twkb_n = _schottky_tfe_transmission(E_s, phi_bn_eff, self._srobin_me, vt)
-        twkb_p = _schottky_tfe_transmission(E_s, phi_bp_eff, self._srobin_mh, vt)
-        exp_n = np.exp(-phi_bn_eff / vt)
-        exp_p = np.exp(-phi_bp_eff / vt)
-        # Combined TE + TFE: J = q * v_r * [ (n - Nc*exp(-phi/VT)) + T_WKB * (n*exp(+phi/VT) - Nc) ]
-        # Factoring cleanly without overflow: gn = q * L * v_r * (1 + T_WKB * exp(+phi/VT))
-        # and In_sr = q * L * v_r * [ n * (1 + T_WKB * exp(+phi/VT)) - Nc * (exp(-phi/VT) + T_WKB) ]
-        fac_n = 1.0 + twkb_n * np.exp(np.minimum(phi_bn_eff / vt, 300.0))
-        fac_p = 1.0 + twkb_p * np.exp(np.minimum(phi_bp_eff / vt, 300.0))
-        gn = Q_E * self._srobin_len * self._srobin_vrn * fac_n
-        gp = Q_E * self._srobin_len * self._srobin_vrp * fac_p
-        In_sr = gn * n[r_nodes] - Q_E * self._srobin_len * self._srobin_vrn * self.node_Nc[r_nodes] * (exp_n + twkb_n)
-        Ip_sr = gp * p[r_nodes] - Q_E * self._srobin_len * self._srobin_vrp * self.node_Nv[r_nodes] * (exp_p + twkb_p)
-        return r_si, In_sr, Ip_sr, gn, gp, np.stack([np.abs(In_sr), np.abs(Ip_sr)])
+        def _eval_at_E(E_val: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+            dphi_ifbl = np.sqrt(
+                np.maximum(Q_E * E_val / (4.0 * np.pi * 8.8541878128e-14 * self._srobin_eps), 0.0)
+            )
+            dphi_n = np.minimum(dphi_ifbl, 0.35 * phi_bn)
+            dphi_p = np.minimum(dphi_ifbl, 0.35 * phi_bp)
+            phi_bn_eff = np.maximum(phi_bn - dphi_n, 0.05)
+            phi_bp_eff = np.maximum(phi_bp - dphi_p, 0.05)
+            twkb_n = _schottky_tfe_transmission(E_val, phi_bn_eff, self._srobin_me, vt)
+            twkb_p = _schottky_tfe_transmission(E_val, phi_bp_eff, self._srobin_mh, vt)
+            exp_n = np.exp(-phi_bn_eff / vt)
+            exp_p = np.exp(-phi_bp_eff / vt)
+            fac_n = 1.0 + twkb_n * np.exp(np.minimum(phi_bn_eff / vt, 300.0))
+            fac_p = 1.0 + twkb_p * np.exp(np.minimum(phi_bp_eff / vt, 300.0))
+            gn_l = Q_E * self._srobin_len * self._srobin_vrn * fac_n
+            gp_l = Q_E * self._srobin_len * self._srobin_vrp * fac_p
+            In_l = gn_l * n[r_nodes] - Q_E * self._srobin_len * self._srobin_vrn * self.node_Nc[r_nodes] * (exp_n + twkb_n)
+            Ip_l = gp_l * p[r_nodes] - Q_E * self._srobin_len * self._srobin_vrp * self.node_Nv[r_nodes] * (exp_p + twkb_p)
+            return In_l, Ip_l, gn_l, gp_l
+
+        In_sr, Ip_sr, gn, gp = _eval_at_E(E_s)
+        dE = np.maximum(1.0e-4 * E_s, 1.0e2)
+        In_p, Ip_p, _, _ = _eval_at_E(E_s + dE)
+        # dE_s / d(psi_nbr) = -sgn_dpsi / dist
+        dIn_dpsi_nbr = ((In_p - In_sr) / dE) * (-sgn_dpsi / self._srobin_dist)
+        dIp_dpsi_nbr = ((Ip_p - Ip_sr) / dE) * (-sgn_dpsi / self._srobin_dist)
+        return r_si, In_sr, Ip_sr, gn, gp, (dIn_dpsi_nbr, dIp_dpsi_nbr)
 
     def _eval_dopants_and_traps(
         self, n: np.ndarray, p: np.ndarray, pol_factor: float = 1.0
@@ -1936,9 +1971,13 @@ class DeviceSolver2D:
             add_blk(idx_p_all, idx_n_all, rec_sc_n * dR_dn)
             add_blk(idx_p_all, idx_p_all, rec_sc_p * dR_dp)
             if _sr_terms is not None:
-                sr_si, _, _, sr_gn, sr_gp, _ = _sr_terms
+                sr_si, _, _, sr_gn, sr_gp, (sr_dIn_dpnbr, sr_dIp_dpnbr) = _sr_terms
                 add_blk(off_n + sr_si, off_n + sr_si, -sr_gn * col_n_si[sr_si] * s_cont)
                 add_blk(off_p + sr_si, off_p + sr_si, +sr_gp * col_p_si[sr_si] * s_cont)
+                add_blk(off_n + sr_si, self._srobin_nbr, -sr_dIn_dpnbr * vt * s_cont)
+                add_blk(off_p + sr_si, self._srobin_nbr, +sr_dIp_dpnbr * vt * s_cont)
+                add_blk(off_n + sr_si, self._srobin_nodes, +sr_dIn_dpnbr * vt * s_cont)
+                add_blk(off_p + sr_si, self._srobin_nodes, -sr_dIp_dpnbr * vt * s_cont)
 
             if use_ptc and dt < 1.0e4:
                 inv_dt = 1.0 / dt

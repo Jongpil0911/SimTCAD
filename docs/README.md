@@ -24,6 +24,11 @@
 - [4H-SiC Power Devices](models/sic_power.md)
 - [GaN Power HEMT Design](models/gan_power.md)
 - [Self-Heating and Channel Thermal Resistance](selfheat.md)
+- [Hydrodynamic (Energy-Balance) Transport Model](models/hydrodynamic.md)
+- [Device Reliability Models (NBTI, HCI, TDDB)](models/reliability.md)
+- [3D Unstructured Tetrahedral Mesh & FVM Solver](models/unstructured3d.md)
+- [Multilayer Transfer-Matrix Method (TMM) Optics](models/tmm_optics.md)
+- [Transient Lattice Thermal Solver & Package RC Network](models/thermal_transient.md)
 
 ## tools/ — workflow tools
 - [SimTCAD Deck Triage Tool](tools/triage.md)
@@ -31,5 +36,12 @@
 - [Parallel Simulation Sweeps](tools/parallel.md)
 - [Selective DEVSIM Capability Port](tools/devsim_port.md)
 - [Mixed-Mode Device-Circuit Simulation](tools/mixed_mode.md)
+- [TCAD Deck Syntax Compatibility Guide](compat.md)
+- [Design of Experiments (DOE), RSM, Global Sensitivity & Pareto Optimization](tools/doe.md)
+- [ViennaPS / ViennaLS External-Process Bridge](tools/viennaps_bridge.md)
+- [Browser 2D Structure Editor](tools/web_editor.md)
+
+## guides/ — usage guides
+- [3D Visualization with VTK Export and ParaView](guides/visualization.md)
 
 Figures are in `figures/` and diagrams in `diagrams/`. The `.excalidraw` files can be opened and edited at excalidraw.com.

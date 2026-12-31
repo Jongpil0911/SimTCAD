@@ -45,6 +45,8 @@ class Contact:
     v_rp: float = 5.2e6                     # Hole thermionic recombination velocity [cm/s]
     tunneling_mass_e: float = 0.20          # Electron WKB tunneling effective mass [m0]
     tunneling_mass_h: float = 0.25          # Light-hole WKB tunneling effective mass [m0] (GaN)
+    fermi_pinning_S: float = 1.0            # Cowley-Sze pinning slope S in [0, 1] (1.0 = ideal Schottky-Mott)
+    cnl_from_ev_eV: float | None = None     # Charge neutrality level above Ev [eV] when S < 1.0
 
 
 @dataclass
@@ -835,6 +837,8 @@ def build_gan_hemt_pgate_2d(
     gate_kind: str = "ohmic",
     gate_workfunction_eV: float = 5.15,
     schottky_gate_model: str = "thermionic_tunneling",
+    fermi_pinning_S: float = 1.0,
+    cnl_from_ev_eV: float | None = None,
     mg_activation_fraction: float = 1.0,
     mg_profile: str = "uniform",
     mg_depth_points_nm: tuple[float, ...] | list[float] | None = None,
@@ -972,6 +976,8 @@ def build_gan_hemt_pgate_2d(
             workfunction_eV=gate_workfunction_eV if gate_kind == "schottky" else None,
             schottky_blocking=(schottky_gate_model == "blocking") if gate_kind == "schottky" else True,
             schottky_model=schottky_gate_model if gate_kind == "schottky" else "blocking",
+            fermi_pinning_S=fermi_pinning_S,
+            cnl_from_ev_eV=cnl_from_ev_eV,
         ),
         "substrate": Contact(name="substrate", kind="ohmic", node_indices=mask_to_indices(sub_mask)),
     }

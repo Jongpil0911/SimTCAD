@@ -36,7 +36,10 @@ def test_2d_substrate_ordering_and_linear_scaling():
 
 
 def test_published_summary_contains_only_tagged_matching_results():
-    d = json.loads((ROOT / "results" / "selfheat" / "summary.json").read_text())
+    summary = ROOT / "results" / "selfheat" / "summary.json"
+    if not summary.is_file():
+        pytest.skip("results/ is not part of the public source release")
+    d = json.loads(summary.read_text())
     for key in ("T4-1_slab", "T4-2_multilayer", "spreading_2d"):
         assert d[key]["reference"]["tag"] == "analytic"
     comps = d["raman_comparison"]["comparisons"]
