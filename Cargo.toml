@@ -1,0 +1,18 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/simtcad-core",
+    "crates/simtcad-capi",
+    "crates/simtcad-py",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+authors = ["Jongpil Jeong <jongpil.jeong@ieee.org>"]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

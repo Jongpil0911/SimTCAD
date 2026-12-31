@@ -140,9 +140,69 @@ Schottky gate, 22 nm barrier, 300 K. Ambacher(EF) is the expression including th
 
 All points converged. Because Boltzmann statistics are used, EF of the degenerate 2DEG is not reproduced exactly, but the results agree with the Ambacher expression including EF to within 1.2%.
 
-### 7.2 2D GaN HEMT devices
+### 7.2 Published-literature validation of 2D GaN HEMT devices
 
-The depletion-mode and p-GaN-gate enhancement-mode HEMT decks are **unvalidated** against published literature or analytic references; their results are therefore not reported here.
+### 2.3 2D D-Mode AlGaN/GaN HEMT — Low-$V_d$ Transfer ($V_d = 0.1\text{ V}$)
+
+- **Reference:** K.-S. Im, J.-H. Lee, Y. J. Choi, and S. J. An, *"Effects of GaN Buffer Resistance on the Device Performances of AlGaN/GaN HEMTs"*, *Crystals* **10**(9), 848 (2020), [doi:10.3390/crystals10090848](https://doi.org/10.3390/crystals10090848) — **Data type:** `measured`, Fig. 2(a) ($R_{\text{sh}} = 10^6\ \Omega/\square$ one-step buffer curve, $V_d = 0.1\text{ V}$) and Table 1.
+- **Deck:** `decks/lit_im2020_dmode.otd` (+ `.ots`).
+- **Structure & declared assumptions:** $25\text{ nm}$ $\text{Al}_{0.25}\text{Ga}_{0.75}\text{N}$ / GaN buffer, $L_g = 5\ \mu\text{m}$, $L_{gd} = 4\ \mu\text{m}$, symmetric $L_{sg} = 4\ \mu\text{m}$ (assumed), Ni/Au Schottky gate ($\Phi_M = 5.15\text{ eV}$), $\mu_{\text{2DEG}} = 1420\text{ cm}^2/\text{V}\cdot\text{s}$ (Table 1), standard buffer acceptor trap $N_{\text{trap}} = 10^{17}\text{ cm}^{-3}$.
+
+| Metric ($V_d = 0.1\text{ V}$) | SimTCAD (Boltzmann) | SimTCAD (Fermi–Dirac) | Measured (Im et al. 2020) | Error (Boltz. / Fermi) |
+|---|---:|---:|---:|---:|
+| $V_{\text{th}}$ at $1\text{ mA/mm}$ [V] | $-5.324$ | $-5.528$ | $-5.10$ | $+4.4\%$ / $+8.4\%$ |
+| $I_d(V_g = 0\text{ V})$ [mA/mm] | $13.20$ | $12.22$ | $12.0$ | $+10.0\%$ / $+1.9\%$ |
+| Subthreshold swing SS [mV/dec] | $65.5$ | $66.2$ | $\sim 90$ | — |
+| Convergence | 31/31 | 31/31 | — | — |
+
+![Im et al. 2020 low-Vd transfer validation](../figures/gan_hemt/lit_im2020_dmode_transfer.png)
+
+### 2.4 2D D-Mode AlGaN/GaN HEMT — Low-$V_d$ $R_{\text{on}}$ & Pinch-Off $V_{\text{th}}$
+
+- **Reference:** W. Wojtasiak et al., *"AlGaN/GaN High Electron Mobility Transistors on Semi-Insulating Ammono-GaN Substrates with Regrown Ohmic Contacts"*, *Micromachines* **9**(11), 546 (2018), [doi:10.3390/mi9110546](https://doi.org/10.3390/mi9110546) — **Data type:** `measured`, Fig. 1(a,c), Fig. 6(a) ($R_{\text{on}} = 4.4\ \Omega\cdot\text{mm}$), and Fig. 6(b) ($V_d = 5\text{ V}$ transfer).
+- **Deck:** `decks/lit_wojtasiak2018_dmode.otd` (+ `.ots`).
+- **Structure & declared assumptions:** Bare $25\text{ nm}$ $\text{Al}_{0.26}\text{Ga}_{0.74}\text{N}$ barrier (omitting the sub-nanometer $0.8\text{ nm}$ AlN spacer and $1\text{ nm}$ GaN cap, which require quantum-confinement treatment), $L_g = 0.8\ \mu\text{m}$, $L_{sg} = 1.2\ \mu\text{m}$, $L_{gd} = 4.0\ \mu\text{m}$, Ni/Au Schottky gate ($\Phi_M = 5.15\text{ eV}$), Hall $\mu = 1210\text{ cm}^2/\text{V}\cdot\text{s}$.
+
+| Metric | SimTCAD | Measured (Wojtasiak et al. 2018) | Error |
+|---|---:|---:|---:|
+| Low-$V_d$ $R_{\text{on}}$ ($V_d = 1\text{ V}, V_g = 0\text{ V}$) [$\Omega\cdot\text{mm}$] | $3.95$ | $4.40$ | $-10.1\%$ |
+| $V_{\text{th}}$ (max-$g_m$ linear extrap., $V_d = 5\text{ V}$) [V] | $-5.395$ | $-5.60$ | $-3.6\%$ |
+| $V_{\text{th}}$ ($1\text{ mA/mm}$ pinch-off, $V_d = 5\text{ V}$) [V] | $-6.117$ | $-6.00$ | $+1.9\%$ |
+
+Note: The $0.45\ \Omega\cdot\text{mm}$ difference in $R_{\text{on}}$ is consistent with regrown ohmic contact resistance not included as an external series resistor. High-$V_d$ saturation current and peak $g_m$ at $V_d = 5\text{ V}$ are higher in isothermal simulation because self-heating is still under development.
+
+![Wojtasiak et al. 2018 D-mode transfer and low-Vd Ron validation](../figures/gan_hemt/lit_wojtasiak2018_dmode_transfer.png)
+
+### 2.5 2D D-Mode AlGaN/GaN HEMT — Equilibrium 2DEG $n_s$ & Quasi-Static C–V Plateau
+
+- **Reference:** S. Chakraborty et al., *"Comprehensive Schottky Barrier Height Behavior and Reliability Instability with Ni/Au and Pt/Ti/Pt/Au on AlGaN/GaN High-Electron-Mobility Transistors"*, *Micromachines* **13**(1), 84 (2022), [doi:10.3390/mi13010084](https://doi.org/10.3390/mi13010084) — **Data type:** `measured`, Section 2 (Hall 2DEG $n_s$) and Fig. 3(a) (Ni/Au C–V plateau).
+- **Deck:** `decks/lit_chakraborty2022_dmode.otd` (+ `.ots`).
+- **Structure & declared assumptions:** $28.5\text{ nm}$ $\text{Al}_{0.21}\text{Ga}_{0.79}\text{N}$ / $50\text{ nm}$ GaN channel / $200\text{ nm}$ GaN buffer, $L_g = 10\ \mu\text{m}$, Ni/Au gate ($\Phi_M = 5.15\text{ eV}$), $\mu = 1300\text{ cm}^2/\text{V}\cdot\text{s}$.
+
+| Metric | SimTCAD | Measured (Chakraborty et al. 2022) | Error |
+|---|---:|---:|---:|
+| Equilibrium 2DEG $n_s$ [$\text{cm}^{-2}$] | $8.705 \times 10^{12}$ | $9.0 \times 10^{12}$ | $-3.3\%$ |
+| Quasi-static C–V plateau $C_{\max}$ [$\text{nF/cm}^2$] | $271.5$ | $275.0$ | $-1.3\%$ |
+
+Note: Only $n_s$ and the C–V plateau capacitance are validated here; the paper's $200\text{ nm}$ AlGaN intermediate back-barrier buffer shifts its measured $V_{\text{th,CV}}$ positively relative to a plain GaN buffer.
+
+![Chakraborty et al. 2022 C-V plateau and 2DEG profile](../figures/gan_hemt/lit_chakraborty2022_cv_ns.png)
+
+### 2.6 2D E-Mode Ohmic-Gate p-GaN HEMT — $V_{\text{th}}$ vs Al Fraction
+
+- **Reference:** G. Greco, F. Iucolano, and F. Roccaforte, *Mater. Sci. Semicond. Process.* **78**, 96–106 (2018), [doi:10.1016/j.mssp.2017.09.027](https://doi.org/10.1016/j.mssp.2017.09.027) — **Data type:** `analytic` (1D p-GaN/AlGaN/GaN electrostatic charge-control model). (This section compares against the 1D analytic expression only; measured E-mode p-GaN HEMT validation is tracked separately.)
+- **Deck:** `decks/lit_pgate_ohmic_git.otd` (+ `.ots`).
+- **Structure:** $110\text{ nm}$ p-GaN ($N_A = 2 \times 10^{19}\text{ cm}^{-3}$, Mg $E_A = 0.17\text{ eV}$, ohmic gate) / $15\text{ nm}$ $\text{Al}_x\text{Ga}_{1-x}\text{N}$ / $150\text{ nm}$ GaN / $800\text{ nm}$ GaN:C buffer, $L_g = 2.0\ \mu\text{m}$, $V_d = 0.1\text{ V}$.
+
+| Al fraction $x$ | SimTCAD $V_{\text{th,gm}}$ [V] | SimTCAD $V_{\text{th,1mA}}$ [V] | Analytic 1D (Greco 2018) [V] | $\Delta V_{\text{th}}$ vs Analytic [V] |
+|---:|---:|---:|---:|---:|
+| $0.15$ | $+0.948$ | $+1.053$ | $+0.804$ | $+0.145$ |
+| $0.17$ | $+0.627$ | $+0.751$ | $+0.456$ | $+0.170$ |
+| $0.19$ | $+0.310$ | $+0.422$ | $+0.106$ | $+0.205$ |
+| $0.20$ | $+0.109$ | $+0.228$ | $-0.071$ | $+0.180$ |
+
+![Ohmic-gate E-mode p-GaN HEMT Vth validation](../figures/gan_hemt/lit_emode_pgan_vth.png)
+
 
 ## 8. Figures
 

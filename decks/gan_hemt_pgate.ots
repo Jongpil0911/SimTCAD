@@ -1,0 +1,14 @@
+# SimTCAD Structure Deck (.ots) — 2D Enhancement-Mode p-GaN Gate AlGaN/GaN HEMT
+region "gan_buffer" material="GaN" thickness_nm=800.0 L_g_um=1.2 L_sg_um=1.0 L_gd_um=2.0
+region "gan_channel" material="GaN" thickness_nm=150.0
+region "algan_barrier" material="Al0.16Ga0.84N" thickness_nm=14.0 al_fraction=0.16
+region "pgan_gate" material="p-GaN" thickness_nm=80.0
+contact "source" kind="ohmic" edge="left_2deg"
+contact "drain" kind="ohmic" edge="right_2deg"
+contact "gate" kind="ohmic" edge="top_pgan"
+contact "substrate" kind="ohmic" edge="bottom"
+profile "uid_channel" species="Donor" conc=1.0e15
+profile "n_sd_ohmic" species="Donor" conc=1.0e19
+profile "pgan_mg" species="MgAcceptor" conc=1.5e19
+profile "c_buffer_trap" species="CarbonTrap" conc=1.0e17
+build_mesh nx_g=16 nx_sg=10 nx_gd=14 ny_ch=24 ny_bar=10 ny_buf=10 ny_pgan=10

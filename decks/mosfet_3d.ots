@@ -1,0 +1,12 @@
+# SimTCAD Structure Deck (.ots) — 3D Planar n-MOSFET (clean-room example)
+dim 3
+region "substrate" material="Silicon" L_gate_um=1.0 L_sd_um=0.5 box=(0.0, 0.0, 0.0, 2.0, 0.8, 1.0)
+region "gate_oxide" material="SiO2" thickness_nm=15.0
+contact "source" kind="ohmic" face="top_left"
+contact "drain" kind="ohmic" face="top_right"
+contact "gate" kind="gate" face="top_center"
+contact "bulk" kind="ohmic" face="bottom"
+profile "p_body" species="Acceptor" conc=1.0e17 box=(0.0, 0.0, 0.0, 2.0, 0.8, 1.0)
+profile "n_sd" species="Donor" conc=1.0e19 depth=0.15
+refine "channel_surface" y=(0.72, 0.80) spacing=0.015
+build_mesh nx_sd=6 nx_ch=12 ny_si_surf=10 ny_si_bulk=5 ny_ox=3 nz_active=4

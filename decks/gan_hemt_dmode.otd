@@ -1,0 +1,39 @@
+# SimTCAD Device Deck (.otd) — 2D Depletion-Mode Al0.25Ga0.75N/GaN HEMT Transfer Sweep
+Workspace {
+    name = "gan_hemt_dmode"
+    device_type = "gan_hemt_dmode"
+    structure = "gan_hemt_dmode.ots"
+}
+
+Terminal {
+    source { bias = 0.0 }
+    drain { bias = 0.1 }
+    gate { bias = 0.0 }
+    substrate { bias = 0.0 }
+}
+
+Models {
+    T = 300.0
+    mobility_model = "gan_2deg"
+    enable_srh = true
+    enable_incomplete_ionization = true
+    enable_traps = true
+    polarization_scale = 1.0
+}
+
+Numerics {
+    max_newton_iter = 50
+    psi_tol = 1.0e-6
+}
+
+Output {
+    Potential, ElectronDensity, HoleDensity, ConductionBand, ValenceBand
+}
+
+Sequence {
+    Equilibrium { Poisson }
+    Bias(terminal="drain", value=0.1)
+    Ramp(terminal="gate", start=0.0, stop=-6.0, steps=13) {
+        Coupled { Poisson Electron Hole }
+    }
+}

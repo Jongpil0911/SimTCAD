@@ -1,0 +1,13 @@
+# SimTCAD Structure Deck (.ots) — Wojtasiak et al., Micromachines 9(11), 546 (2018)
+# 25 nm Al0.26Ga0.74N / GaN D-mode HEMT, Lg=0.8 um, Lsg=1.2 um, Lgd=4.0 um, Ni/Au gate
+region "gan_buffer" material="GaN" thickness_nm=800.0 L_g_um=0.8 L_sg_um=1.2 L_gd_um=4.0
+region "gan_channel" material="GaN" thickness_nm=300.0
+region "algan_barrier" material="Al0.26Ga0.74N" thickness_nm=25.0 al_fraction=0.26
+contact "source" kind="ohmic" edge="left_2deg"
+contact "drain" kind="ohmic" edge="right_2deg"
+contact "gate" kind="schottky" edge="top_center" workfunction_eV=5.15
+contact "substrate" kind="ohmic" edge="bottom"
+profile "uid_channel" species="Donor" conc=1.0e15
+profile "n_sd_ohmic" species="Donor" conc=1.0e19
+profile "c_buffer_trap" species="CarbonTrap" conc=1.0e17
+build_mesh nx_g=16 nx_sg=10 nx_gd=12 ny_ch=24 ny_bar=10 ny_buf=10

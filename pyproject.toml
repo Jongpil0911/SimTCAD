@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "simtcad"
+version = "0.1.0"
+description = "Open-source AI-assisted semiconductor TCAD (process + device simulation) suite"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+authors = [
+  {name = "Jongpil Jeong", email = "jongpil.jeong@ieee.org"}
+]
+requires-python = ">=3.10"
+dependencies = [
+  "tomli>=2.0; python_version < '3.11'",
+  "numpy>=1.26",
+  "scipy>=1.12",
+  "matplotlib>=3.8",
+  "scienceplots>=2.1",
+  "pydantic>=2.6",
+  "mcp>=1.0",
+  "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pytest-xdist>=3.5", "devsim>=2.10", "plotly>=5.20"]
+bench = ["devsim>=2.10", "pyamg>=5.0", "pypardiso>=0.4"]
+excel = ["openpyxl>=3.1"]
+gpu = ["cupy-cuda12x>=13.0; sys_platform == 'linux'"]
+cudss = ["cupy-cuda12x>=13.0; sys_platform == 'linux'", "nvmath-python[cu12]>=0.3; sys_platform == 'linux'"]
+report = ["plotly>=5.20"]
+serve = ["fastapi>=0.115", "uvicorn[standard]>=0.30", "websockets>=13.0"]
+notes = ["pyyaml>=6.0", "pillow>=10.0"]
+
+[project.scripts]
+simtcad = "simtcad.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+simtcad = ["design_viewer_page.html"]
+"simtcad.lit" = ["*.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "unvalidated: code unit test of an experimental feature that is not literature-validated",
+  "network: tests that access public web APIs",
+]
+addopts = "-q"
+filterwarnings = [
+  "ignore::DeprecationWarning:matplotlib",
+  "ignore::matplotlib.MatplotlibDeprecationWarning",
+]
+
+[tool.maturin]
+python-source = "src"
+module-name = "simtcad._core"
+manifest-path = "crates/simtcad-py/Cargo.toml"

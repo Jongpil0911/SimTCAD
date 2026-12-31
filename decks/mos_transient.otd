@@ -1,0 +1,44 @@
+# SimTCAD Device Deck (.otd) — Planar n-MOSFET Transient Gate Step
+# Clean-room equivalent of the mos_transient triage scenario (drain=0.05 V, 0 -> 1 us transient)
+Workspace {
+    name = "mos_transient_demo"
+    device_type = "mosfet"
+    structure = "mosfet_2d.ots"
+    workfunction_shift = -0.56
+    nx_sd = 6
+    nx_ch = 14
+    ny_si_surf = 10
+    ny_si_bulk = 6
+    ny_ox = 3
+}
+
+Terminal {
+    source { bias = 0.0 }
+    drain  { bias = 0.05 }
+    gate   { bias = 0.0, waveform = "ramp", v_start = 0.0, v_end = 1.2, t_start = 0.0, t_end = 1.0e-9 }
+    bulk   { bias = 0.0 }
+}
+
+Models {
+    T = 300.0
+    mobility_model = "canali"
+    enable_srh = true
+    enable_auger = true
+}
+
+Numerics {
+    max_newton_iter = 60
+    psi_tol = 1.0e-8
+}
+
+Output {
+    Potential, ElectronDensity, HoleDensity
+}
+
+Sequence {
+    Equilibrium { Poisson }
+    Bias(terminal="drain", value=0.05)
+    Transient(method="tr_bdf2", t_start=0.0, t_end=1.0e-6, dt_init=1.0e-12, dt_max=5.0e-8, rtol=1.0e-3) {
+        Coupled { Poisson Electron Hole }
+    }
+}

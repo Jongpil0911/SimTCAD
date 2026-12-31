@@ -2,7 +2,7 @@
 
 [English](README.md) | **한국어**
 
-> 🚧 **Work in progress.** Source code, documentation and examples are being prepared for the first public release. 소스 코드와 문서는 첫 공개 릴리스를 위해 준비 중입니다.
+> **소스 공개.** 이 저장소에는 SimTCAD 소스 코드, 문서, 예제가 들어 있습니다. 공개된 검증 결과는 문헌 또는 해석 이론과 일치하는 비교만 포함합니다.
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0003--5434--1601-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0003-5434-1601)
@@ -41,9 +41,9 @@
 
 | | 기능 |
 |---|---|
-| **구현됨** | 2D/3D 드리프트-확산, Boltzmann/Fermi–Dirac 통계, GaN HEMT, 과도·AC 해석, 충돌 이온화와 터널링, 1D/2D 공정 시뮬레이션, 네이티브 덱, AI 설계 에이전트, MCP 서버 |
-| **개발 중** | 자기발열(전기-열 결합), 태양전지·LED 광생성, SiC, FinFET, IGBT/초접합, SiGe HBT, 비휘발성 메모리, 필드 플레이트, 측정 데이터 비교·보정, 실시간 뷰어를 갖춘 블렌더식 Python 설계 API |
-| **계획** | Hydrodynamic 수송, 양자 보정, 혼합모드 회로 결합, DTCO 흐름(소자 → 컴팩트 모델 → 회로 → 표준 셀) |
+| **구현됨** | 2D/3D 드리프트-확산, Boltzmann/Fermi–Dirac 통계, GaN HEMT, 과도·AC 해석, 충돌 이온화와 터널링, 1D/2D 공정 시뮬레이션, 네이티브 덱, AI 설계 에이전트, MCP 서버, DTCO 흐름(소자 시뮬레이션, BSIM4 피팅, ngspice 인버터·링 오실레이터 확인), 비휘발성 메모리(SONOS/FeFET), SiC 전력 소자, GaN 전력 소자(필드 플레이트, 버퍼 트랩, 동적 온저항), Python 설계 API |
+| **개발 중** | 자기발열(전기-열 결합), 태양전지·LED 광생성, FinFET, IGBT/초접합, SiGe HBT, 측정 데이터 비교·보정, 실시간 설계 뷰어 |
+| **계획** | Hydrodynamic 수송, 양자 보정, 혼합모드 회로 결합 |
 
 문헌이나 해석 이론과 일치하는 기능만 검증된 것으로 표시합니다.
 

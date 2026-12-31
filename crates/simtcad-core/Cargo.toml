@@ -1,0 +1,12 @@
+[package]
+name = "simtcad-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "SimTCAD 2D finite-volume Poisson + Drift-Diffusion semiconductor device kernel"
+
+[dependencies]
+faer = "0.21"
+rayon = "1.10"
+thiserror = "2.0"

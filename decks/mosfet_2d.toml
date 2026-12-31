@@ -1,0 +1,26 @@
+[project]
+name = "mosfet_2d_sweep"
+
+[device]
+type = "mosfet"
+L_gate_um = 1.0
+L_sd_um = 0.5
+H_si_um = 0.8
+xj_um = 0.15
+Na_sub = 1.0e17
+Nd_sd = 1.0e19
+workfunction_shift = -0.56
+
+[physics]
+mobility_model = "caughey_thomas"
+enable_srh = true
+
+[solve]
+terminal = "gate"
+start = 0.0
+stop = 2.0
+steps = 21
+fixed_biases = { drain = 0.05 }
+
+[sweep]
+t_ox_nm = [10.0, 15.0]

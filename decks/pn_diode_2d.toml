@@ -1,0 +1,27 @@
+[project]
+name = "pn_diode_2d_sweep"
+
+[device]
+type = "pn_diode"
+length_um = 2.0
+height_um = 0.5
+junction_um = 1.0
+nx_half = 30
+ny = 5
+
+[physics]
+mobility_model = "caughey_thomas"
+enable_srh = true
+enable_auger = true
+tau_n = 1.0e-7
+tau_p = 1.0e-7
+
+[solve]
+terminal = "anode"
+start = -0.5
+stop = 0.7
+steps = 25
+
+[sweep]
+Na = [1.0e16, 5.0e16]
+Nd = [1.0e16]

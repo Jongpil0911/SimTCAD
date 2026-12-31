@@ -1,0 +1,32 @@
+# SimTCAD Device Deck (.otd) — 2D MOS Capacitor High-Frequency AC C-V Sweep
+Workspace {
+    name = "mos_ac_cv_demo"
+    device_type = "mos_capacitor"
+    width_x_um = 0.5
+    H_si_um = 1.0
+    t_ox_nm = 15.0
+    Na_sub = 1.0e17
+    workfunction_shift = -0.56
+    nx = 4
+    ny_ox = 4
+    ny_si_surf = 24
+    ny_si_bulk = 12
+}
+
+Terminal {
+    gate { bias = 0.0 }
+    bulk { bias = 0.0 }
+}
+
+Models {
+    T = 300.0
+    mobility_model = "constant"
+    enable_srh = true
+}
+
+Sequence {
+    Equilibrium { Poisson }
+    AC(terminal="gate", start=-2.0, stop=2.0, steps=17, freq_hz=1.0e6) {
+        Coupled { Poisson Electron Hole }
+    }
+}

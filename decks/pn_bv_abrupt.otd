@@ -1,0 +1,25 @@
+# SimTCAD Device Deck (.otd) — abrupt p+/n diode breakdown, ionization integral + DD sweep
+Workspace {
+    name = "pn_bv_abrupt"
+    device_type = "pn_diode"
+    profile = "abrupt_p+n"
+    Na = 1.0e19
+    Nd = 1.0e16
+}
+
+Terminal {
+    anode { bias = 0.0 }
+    cathode { bias = 0.0 }
+}
+
+Models {
+    T = 300.0
+    avalanche_model = "okuto_crowell"
+}
+
+Sequence {
+    Equilibrium { Poisson }
+    Breakdown(terminal="anode", start=0.0, stop=-120.0, compliance=1.0e-5, method="voltage") {
+        Coupled { Poisson Electron Hole }
+    }
+}

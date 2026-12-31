@@ -249,19 +249,19 @@ The ionisation integral was computed for a one-sided junction with a triangular 
 BV_{Cao}(298\ \text{K})=1.477\times10^{15}\,N_D^{-0.746}\ \text{V}
 ```
 
-| N_D (cm⁻³) | Cao integral (V) | Maximum field (MV/cm) | Cao Eq. (9) (V) | Cao error | Ji integral (V) | Ji error | Cao 398 K (V) | Temperature coefficient (%/K) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1e15 | 10274.6 | 2.044 | 9536.3 | +7.7% | 14188.3 | +48.8% | 10907.3 | 0.0616 |
-| 2e15 | 5877.9 | 2.187 | 5686.1 | +3.4% | 7982.0 | +40.4% | 6217.6 | 0.0578 |
-| 3e15 | 4250.8 | 2.278 | 4201.9 | +1.2% | 5710.1 | +35.9% | 4486.7 | 0.0555 |
-| 5e15 | 2833.8 | 2.402 | 2870.4 | -1.3% | 3750.4 | +30.7% | 2982.6 | 0.0525 |
-| 1e16 | 1643.1 | 2.587 | 1711.5 | -4.0% | 2126.6 | +24.3% | 1722.3 | 0.0482 |
-| 2e16 | 958.4 | 2.796 | 1020.5 | -6.1% | 1210.3 | +18.6% | 1000.3 | 0.0437 |
-| 3e16 | 701.2 | 2.931 | 754.1 | -7.0% | 871.9 | +15.6% | 730.0 | 0.0410 |
-| 5e16 | 474.4 | 3.116 | 515.2 | -7.9% | 577.8 | +12.2% | 492.2 | 0.0375 |
-| 1e17 | 280.6 | 3.397 | 307.2 | -8.7% | 331.7 | +8.0% | 289.7 | 0.0325 |
+| N_D (cm⁻³) | Cao integral (V) | Maximum field (MV/cm) | Cao Eq. (9) (V) | Cao error | Cao 398 K (V) | Temperature coefficient (%/K) |
+|---|---:|---:|---:|---:|---:|---:|
+| 1e15 | 10274.6 | 2.044 | 9536.3 | +7.7% | 10907.3 | 0.0616 |
+| 2e15 | 5877.9 | 2.187 | 5686.1 | +3.4% | 6217.6 | 0.0578 |
+| 3e15 | 4250.8 | 2.278 | 4201.9 | +1.2% | 4486.7 | 0.0555 |
+| 5e15 | 2833.8 | 2.402 | 2870.4 | -1.3% | 2982.6 | 0.0525 |
+| 1e16 | 1643.1 | 2.587 | 1711.5 | -4.0% | 1722.3 | 0.0482 |
+| 2e16 | 958.4 | 2.796 | 1020.5 | -6.1% | 1000.3 | 0.0437 |
+| 3e16 | 701.2 | 2.931 | 754.1 | -7.0% | 730.0 | 0.0410 |
+| 5e16 | 474.4 | 3.116 | 515.2 | -7.9% | 492.2 | 0.0375 |
+| 1e17 | 280.6 | 3.397 | 307.2 | -8.7% | 289.7 | 0.0325 |
 
-The temperature coefficient is `[BV(398 K)/BV(298 K)-1]/100 K`. A positive temperature coefficient appears at all doping levels, which is characteristic of avalanche breakdown. The integrals with the Cao coefficients agree with Eq. (9) to within −8.7% to +7.7% for 1×10¹⁵–1×10¹⁷ cm⁻³. The Ji coefficients give values 8.0–48.8% higher than the same Cao expression, because the coefficients measured in the two papers differ. The values of order 10 kV in the lightly doped range are calculations for an ideal infinite planar junction and would realistically require a thick drift layer.
+The temperature coefficient is `[BV(398 K)/BV(298 K)-1]/100 K`. A positive temperature coefficient appears at all doping levels, which is characteristic of avalanche breakdown. The integrals with the Cao coefficients agree with Eq. (9) to within −8.7% to +7.7% for 1×10¹⁵–1×10¹⁷ cm⁻³. Breakdown voltages computed with the Ji 2019 coefficients are unvalidated and are not reported here. The values of order 10 kV in the lightly doped range are calculations for an ideal infinite planar junction and would realistically require a thick drift layer.
 
 ![GaN breakdown voltage versus doping](../figures/breakdown/gan_bv_vs_doping.png)
 
@@ -274,7 +274,7 @@ MOSFET drain breakdown is **unvalidated**: it has not been checked against exper
 - **The Sze–Gibbons expression is itself empirical.** It fits abrupt-junction data of several semiconductors with a single power law, so it is not an exact answer. The deviations below are differences from this empirical expression and are not equivalent to measurement errors.
 - Si abrupt-junction breakdown is **unvalidated** against the Sze–Gibbons empirical expression; accurate predictions require calibration with data in the doping range of interest.
 - In heavily doped junctions above about 1×10¹⁷ cm⁻³, the depletion layer becomes thin and band-to-band tunnelling (Zener breakdown) can dominate. Band-to-band and trap-assisted tunnelling can be enabled optionally ([tunneling.md](tunneling.md)). If they are disabled, the breakdown voltage in this range can be computed higher than in reality, and even when enabled, coefficient calibration is needed in the heavily doped range. When tunnelling dominates, the temperature coefficient of the breakdown voltage also becomes negative.
-- The GaN Cao integrals differ from Cao Eq. (9) by −9…+8% for 1×10¹⁵–1×10¹⁷ cm⁻³. GaN coefficients vary considerably between publications (compare Ji 2019), and the GaN validation is limited to parallel-plane junctions in the depletion approximation. There are no coefficients specific to AlGaN/AlN and none for SiC.
+- The GaN Cao integrals differ from Cao Eq. (9) by −9…+8% for 1×10¹⁵–1×10¹⁷ cm⁻³. Breakdown results computed with the Ji 2019 coefficients are unvalidated, and the GaN validation is limited to parallel-plane junctions in the depletion approximation. There are no coefficients specific to AlGaN/AlN and none for SiC.
 - There is no true arc-length continuation, and snapback is not supported as a validated feature. Convergence of the series-resistor and current-controlled methods is also not guaranteed.
 - Because the models are local-field models, the distance over which carriers gain energy (dead space) and nonlocal transport are neglected. In short channels or for abrupt field variations, the generation rate can be overestimated [9].
 - The temperature is an input that is uniform over the whole device. It is not coupled to self-heating, and there are no dedicated models for dielectric breakdown or curved junction terminations. Coupled DD impact ionisation is implemented for the two-dimensional steady-state solver and is not separately coupled to 3D, transient analysis or the Rust engine.

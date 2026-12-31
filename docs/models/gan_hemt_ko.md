@@ -139,9 +139,39 @@ ft = (cn·n + cp·p1t) / [ cn·(n + n1t) + cp·(p + p1t) ]
 
 모든 점이 수렴했습니다. Boltzmann 통계를 쓰므로 축퇴된 2DEG의 EF를 정확히 재현하지는 않지만, EF를 포함한 Ambacher 식과는 1.2% 이내로 일치합니다.
 
-### 7.2 2D GaN HEMT 소자
+### 7.2 2D GaN HEMT 소자의 공개 문헌 검증
 
-공핍형 및 p-GaN 게이트 증가형 HEMT 덱은 공개 문헌이나 해석적 기준과 대조한 검증이 아직 없으므로(**미검증, unvalidated**) 결과를 여기에 싣지 않습니다.
+### 2.1 공핍형(D-mode) HEMT 저전압 전달 특성 ($V_d = 0.1\text{ V}$)
+
+- **문헌:** Im 외, *Crystals* **10**(9), 848 (2020), [doi:10.3390/crystals10090848](https://doi.org/10.3390/crystals10090848) — **유형:** `measured` (Fig. 2a, $R_{\text{sh}} = 10^6\ \Omega/\square$ 버퍼 곡선, Table 1).
+- **구조:** 25 nm $\text{Al}_{0.25}\text{Ga}_{0.75}\text{N}$ 장벽, 게이트 길이 5 µm, Ni/Au 쇼트키 게이트, 이동도 1420 cm²/V·s. (게이트-소스 간격은 논문에 미기재되어 게이트-드레인 간격 4 µm와 대칭으로 가정)
+- **결과:** $V_d = 0.1\text{ V}$에서 문턱전압(1 mA/mm 기준)은 **−5.32 V(Boltzmann) / −5.53 V(Fermi–Dirac)**로 측정값 **−5.10 V**와 **+4.4% / +8.4%** 이내로 맞았습니다. $V_g = 0\text{ V}$ 드레인 전류는 **13.20 / 12.22 mA/mm**로 측정값 **12.0 mA/mm**와 **+10.0% / +1.9%** 차이입니다. 31개 바이어스 점이 모두 수렴했습니다.
+
+![Im et al. 2020 저전압 전달 특성 비교](../figures/gan_hemt/lit_im2020_dmode_transfer.png)
+
+### 2.2 공핍형(D-mode) HEMT 온저항($R_{\text{on}}$) 및 핀치오프 전압
+
+- **문헌:** Wojtasiak 외, *Micromachines* **9**(11), 546 (2018), [doi:10.3390/mi9110546](https://doi.org/10.3390/mi9110546) — **유형:** `measured` (Fig. 1, Fig. 6a·6b).
+- **구조:** 25 nm $\text{Al}_{0.26}\text{Ga}_{0.74}\text{N}$ 단독 장벽 모델(양자 구속이 필요한 0.8 nm AlN 스페이서와 1 nm 캡은 제외), 게이트 길이 0.8 µm, $L_{sg} = 1.2\ \mu\text{m}$, $L_{gd} = 4.0\ \mu\text{m}$, 이동도 1210 cm²/V·s.
+- **결과:** 저전압($V_d = 1\text{ V}$) 온저항은 **3.95 Ω·mm**로 측정값 **4.40 Ω·mm**와 **−10.1%** 차이입니다(재성장 오믹 접촉 저항이 포함되지 않아 약간 낮게 나옵니다). $V_d = 5\text{ V}$에서 문턱전압은 최대 $g_m$ 외삽 기준 **−5.40 V**(측정 −5.60 V, **−3.6%**), 1 mA/mm 핀치오프 기준 **−6.12 V**(측정 −6.00 V, **+1.9%**)로 잘 맞았습니다.
+
+![Wojtasiak et al. 2018 전달 특성 및 온저항 비교](../figures/gan_hemt/lit_wojtasiak2018_dmode_transfer.png)
+
+### 2.3 공핍형(D-mode) HEMT 2DEG 농도 및 C–V 평탄 정전용량
+
+- **문헌:** Chakraborty 외, *Micromachines* **13**(1), 84 (2022), [doi:10.3390/mi13010084](https://doi.org/10.3390/mi13010084) — **유형:** `measured` (2절 Hall 측정, Fig. 3a Ni/Au C–V).
+- **구조:** 28.5 nm $\text{Al}_{0.21}\text{Ga}_{0.79}\text{N}$ / 50 nm GaN 채널, 게이트 길이 10 µm, Ni/Au 쇼트키 게이트.
+- **결과:** 평형 2DEG 농도는 **$8.71 \times 10^{12}\text{ cm}^{-2}$**로 Hall 측정값 **$9.0 \times 10^{12}\text{ cm}^{-2}$**와 **−3.3%** 차이입니다. 준정적 C–V 평탄 정전용량은 **271.5 nF/cm²**로 측정값 **275.0 nF/cm²**와 **−1.3%** 이내로 일치합니다. (논문의 AlGaN 중간 버퍼가 만드는 백배리어 문턱전압 이동은 별도 과제입니다.)
+
+![Chakraborty et al. 2022 C-V 평탄 영역과 2DEG 분포](../figures/gan_hemt/lit_chakraborty2022_cv_ns.png)
+
+### 2.4 증가형(E-mode) 오믹 게이트 p-GaN HEMT 문턱전압 추세
+
+- **문헌:** Greco, Iucolano, Roccaforte, *Mater. Sci. Semicond. Process.* **78**, 96–106 (2018), [doi:10.1016/j.mssp.2017.09.027](https://doi.org/10.1016/j.mssp.2017.09.027) — **유형:** `analytic` (1차원 정전 전하 제어식). (여기서는 1차원 해석식과의 비교만 다루며, 증가형 p-GaN HEMT 실측 비교는 별도 과제로 관리합니다.)
+- **결과:** Al 조성 $x = 0.15\text{–}0.20$($d = 15\text{ nm}$) 범위에서 SimTCAD 2차원 계산($V_{\text{th},g_m}$)이 1차원 해석식과 같은 기울기로 변하며 **+0.15~+0.205 V** 오차 범위에서 추세가 일치합니다.
+
+![오믹 게이트 E-mode p-GaN HEMT 문턱전압 검증](../figures/gan_hemt/lit_emode_pgan_vth.png)
+
 
 ## 8. 그림
 

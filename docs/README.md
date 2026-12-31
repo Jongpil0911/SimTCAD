@@ -20,8 +20,14 @@
 - [SimTCAD 3D Device Solver (DeviceSolver3D)](models/solver3d.md)
 - [SimTCAD Transient Analysis, Trap Dynamics and AC Small-Signal Analysis](models/transient.md)
 - [Band-to-Band Tunnelling, Trap-Assisted Tunnelling and Gate Tunnelling](models/tunneling.md)
+- [Non-Volatile Memory Cell Design and Literature Validation](models/memory.md)
+- [4H-SiC Power Devices](models/sic_power.md)
+- [GaN Power HEMT Design](models/gan_power.md)
+- [Self-Heating and Channel Thermal Resistance](selfheat.md)
 
 ## tools/ — workflow tools
 - [SimTCAD Deck Triage Tool](tools/triage.md)
+- [DTCO Flow: Device TCAD to BSIM4 and ngspice](tools/dtco.md)
+- [Parallel Simulation Sweeps](tools/parallel.md)
 
 Figures are in `figures/` and diagrams in `diagrams/`. The `.excalidraw` files can be opened and edited at excalidraw.com.

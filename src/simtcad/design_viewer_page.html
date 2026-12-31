@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>SimTCAD Design Viewer</title>
+<style>
+ body{margin:0;font-family:sans-serif;display:grid;grid-template-columns:1fr 420px;height:100vh}
+ #left{display:flex;flex-direction:column;min-width:0}
+ #bar{padding:6px;border-bottom:1px solid #ccc;display:flex;gap:8px;align-items:center}
+ canvas{flex:1;width:100%;background:#fafafa}
+ #right{display:flex;flex-direction:column;border-left:1px solid #ccc;min-height:0}
+ h3{margin:6px 8px;font-size:13px}
+ pre{margin:0 8px;font-size:11px;white-space:pre-wrap;overflow:auto;background:#f4f4f4;padding:4px}
+ #hist{flex:1;min-height:80px}
+ #out{height:140px}
+ #code{margin:4px 8px;font-family:monospace;height:60px}
+ .panel{padding:4px 8px;font-size:12px;border-top:1px solid #ddd}
+ input,select{font-size:12px}
+ #err{color:#b00;padding:2px 8px;font-size:12px}
+</style></head><body>
+<div id="left">
+ <div id="bar"><b>SimTCAD Design Viewer</b>
+  보기 <select id="view"><option value="materials">materials</option><option value="net">doping (net)</option>
+  <option value="abs">doping (abs)</option></select>
+  <label><input type="checkbox" id="showmesh" checked> mesh</label>
+  <span id="info"></span></div>
+ <div id="err"></div>
+ <canvas id="cv"></canvas>
+ <div class="panel">GUI 동작:
+  이름 <input id="rname" size="8" value="r1"> 재료 <input id="rmat" size="6" value="Si">
+  x0 <input id="x0" size="4" value="0"> y0 <input id="y0" size="4" value="0">
+  x1 <input id="x1" size="4" value="1"> y1 <input id="y1" size="4" value="1">
+  <button onclick="addRect()">rect 추가</button><br>
+  대상 <input id="dtarget" size="8" value="r1"> 도펀트 <input id="dspec" size="8" value="boron">
+  농도 <input id="dconc" size="8" value="1e17"> <button onclick="addDope()">dope</button>
+  전극 <input id="cname" size="7" value="left"> 면 <select id="cside"><option>left</option><option>right</option><option>top</option><option>bottom</option></select>
+  <button onclick="addContact()">contact</button>
+ </div>
+</div>
+<div id="right">
+ <h3>동작 기록 (Python)</h3><pre id="hist"></pre>
+ <h3>Python 콘솔 (s = 현재 구조)</h3><pre id="out"></pre>
+ <textarea id="code" placeholder="예: ox = s.rect('oxide', (0, 1), (2, 1.05), material='SiO2')"></textarea>
+ <div class="panel"><button onclick="run()">실행 (Ctrl+Enter)</button> <button onclick="dl()">스크립트 보기</button></div>
+</div>
+<script>
+let state=null, version=-1;
+const cv=document.getElementById('cv');
+function cmap(t){t=Math.max(0,Math.min(1,t));const r=Math.round(255*Math.min(1,1.5-Math.abs(4*t-3)));
+ const g=Math.round(255*Math.min(1,1.5-Math.abs(4*t-2)));const b=Math.round(255*Math.min(1,1.5-Math.abs(4*t-1)));return 'rgb('+r+','+g+','+b+')';}
+const palette=['#4e79a7','#f28e2b','#e15759','#76b7b2','#59a14f','#edc948','#b07aa1','#ff9da7','#9c755f','#bab0ac'];
+function draw(){
+ if(!state) return;
+ const dpr=window.devicePixelRatio||1; cv.width=cv.clientWidth*dpr; cv.height=cv.clientHeight*dpr;
+ const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+ const W=cv.clientWidth,H=cv.clientHeight; ctx.clearRect(0,0,W,H);
+ document.getElementById('err').textContent=state.error||'';
+ document.getElementById('hist').textContent=state.script;
+ const m=state.mesh; if(!m){return;}
+ const xs=m.x, ys=m.y; const x0=xs[0],x1=xs[xs.length-1],y0=ys[0],y1=ys[ys.length-1];
+ const pad=50, sc=Math.min((W-2*pad)/(x1-x0),(H-2*pad)/(y1-y0));
+ const X=x=>pad+(x-x0)*sc, Y=y=>H-pad-(y-y0)*sc;
+ const view=document.getElementById('view').value;
+ const ids=[...new Set(m.cell_region.flat())].sort((a,b)=>a-b);
+ let lo=Infinity, hi=-Infinity, amax=0;
+ for(const row of m.net) for(const v of row){amax=Math.max(amax,Math.abs(v));}
+ for(const row of m.abs) for(const v of row){if(v>0){lo=Math.min(lo,v);hi=Math.max(hi,v);}}
+ const nx=xs.length;
+ for(let j=0;j<ys.length-1;j++) for(let i=0;i<nx-1;i++){
+  const xa=X(xs[i]), xb=X(xs[i+1]), ya=Y(ys[j+1]), yb=Y(ys[j]);
+  if(view==='materials'){ctx.fillStyle=palette[ids.indexOf(m.cell_region[j][i])%palette.length];}
+  else if(view==='net'){
+   const v=(m.net[j][i]+m.net[j][i+1]+m.net[j+1][i]+m.net[j+1][i+1])/4;
+   const t=amax>0?0.5+0.5*Math.sign(v)*Math.log10(1+Math.abs(v))/Math.log10(1+amax):0.5;
+   ctx.fillStyle=cmap(t);
+  } else {
+   const v=(m.abs[j][i]+m.abs[j][i+1]+m.abs[j+1][i]+m.abs[j+1][i+1])/4;
+   const t=(v>0&&hi>lo)?(Math.log10(v)-Math.log10(lo))/(Math.log10(hi)-Math.log10(lo)):0;
+   ctx.fillStyle=v>0?cmap(t):'#ffffff';
+  }
+  ctx.fillRect(xa,ya,Math.max(xb-xa,0.5),Math.max(yb-ya,0.5));
+ }
+ if(document.getElementById('showmesh').checked){
+  ctx.strokeStyle='rgba(0,0,0,0.25)'; ctx.lineWidth=0.4; ctx.beginPath();
+  for(const x of xs){ctx.moveTo(X(x),Y(y0));ctx.lineTo(X(x),Y(y1));}
+  for(const y of ys){ctx.moveTo(X(x0),Y(y));ctx.lineTo(X(x1),Y(y));}
+  ctx.stroke();
+ }
+ ctx.strokeStyle='#000'; ctx.lineWidth=1; ctx.strokeRect(X(x0),Y(y1),(x1-x0)*sc,(y1-y0)*sc);
+ ctx.font='11px sans-serif';
+ for(const c of m.contacts){ctx.fillStyle='#000'; for(let k=0;k<c.x.length;k++){ctx.fillRect(X(c.x[k])-1.5,Y(c.y[k])-1.5,3,3);}
+  const cx=c.x.reduce((a,b)=>a+b,0)/c.x.length, cy=c.y.reduce((a,b)=>a+b,0)/c.y.length;
+  ctx.fillText(c.name, X(cx)-10, Y(cy)-4);}
+ let lx=W-130, ly=14;
+ if(view==='materials'){ids.forEach((id,k)=>{ctx.fillStyle=palette[k%palette.length];ctx.fillRect(lx,ly+k*14,10,10);
+   ctx.fillStyle='#000';ctx.fillText(m.materials[id]||id,lx+14,ly+9+k*14);});}
+ ctx.fillStyle='#000'; ctx.fillText('x ('+state.units+')', W/2, H-12);
+ document.getElementById('info').textContent=state.name+': '+xs.length+'x'+ys.length+' nodes, v'+state.version;
+}
+async function refresh(){const r=await fetch('/api/state'); state=await r.json(); version=state.version; draw();}
+function listen(){const es=new EventSource('/api/events'); es.onmessage=e=>{if(+e.data!==version) refresh();};
+ es.onerror=()=>{es.close(); setTimeout(listen,1000);};}
+async function post(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return r.json();}
+async function run(){const code=document.getElementById('code').value; if(!code.trim())return;
+ const r=await post('/api/exec',{code}); const o=document.getElementById('out');
+ o.textContent+='>>> '+code+'\n'+(r.output||'')+(r.error||''); o.scrollTop=o.scrollHeight; refresh();}
+document.getElementById('code').addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();run();}});
+const num=id=>parseFloat(document.getElementById(id).value);
+async function addRect(){const n=document.getElementById('rname').value;
+ const r=await post('/api/action',{method:'rect',args:[n,[num('x0'),num('y0')],[num('x1'),num('y1')]],kwargs:{material:document.getElementById('rmat').value},assign:n});
+ if(!r.ok) alert(r.error); refresh();}
+async function addDope(){const t=document.getElementById('dtarget').value.trim();
+ const known=state.regions.some(r=>r.name===t);
+ const r=await post('/api/action',{method:'dope',args:[known?{$region:t}:t.split(',').map(Number),document.getElementById('dspec').value,num('dconc')]});
+ if(!r.ok) alert(r.error); refresh();}
+async function addContact(){const r=await post('/api/action',{method:'contact',args:[document.getElementById('cname').value],kwargs:{side:document.getElementById('cside').value}});
+ if(!r.ok) alert(r.error); refresh();}
+function dl(){window.open('/api/script','_blank');}
+document.getElementById('view').onchange=draw; document.getElementById('showmesh').onchange=draw; window.onresize=draw;
+refresh(); listen();
+</script></body></html>

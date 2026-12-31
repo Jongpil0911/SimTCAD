@@ -1,0 +1,8 @@
+# SimTCAD Structure Deck (.ots) — 2D Planar Silicon PN Junction Diode
+region "silicon" material="Silicon" box=(0.0, 0.0, 2.0, 0.5)
+contact "anode" kind="ohmic" edge="left"
+contact "cathode" kind="ohmic" edge="right"
+profile "p_well" species="Acceptor" conc=1.0e16 box=(0.0, 0.0, 1.0, 0.5)
+profile "n_well" species="Donor" conc=1.0e16 box=(1.0, 0.0, 2.0, 0.5)
+refine "junction_win" x=(0.8, 1.2) spacing=0.015
+build_mesh nx_half=30 ny=5

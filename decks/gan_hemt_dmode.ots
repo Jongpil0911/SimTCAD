@@ -1,0 +1,12 @@
+# SimTCAD Structure Deck (.ots) — 2D Depletion-Mode Al0.25Ga0.75N/GaN HEMT
+region "gan_buffer" material="GaN" thickness_nm=800.0 L_g_um=1.0 L_sg_um=0.8 L_gd_um=2.0
+region "gan_channel" material="GaN" thickness_nm=150.0
+region "algan_barrier" material="Al0.25Ga0.75N" thickness_nm=22.0 al_fraction=0.25
+contact "source" kind="ohmic" edge="left_2deg"
+contact "drain" kind="ohmic" edge="right_2deg"
+contact "gate" kind="schottky" edge="top_center" workfunction_eV=5.15
+contact "substrate" kind="ohmic" edge="bottom"
+profile "uid_channel" species="Donor" conc=1.0e15
+profile "n_sd_ohmic" species="Donor" conc=1.0e19
+profile "c_buffer_trap" species="CarbonTrap" conc=1.0e17
+build_mesh nx_g=16 nx_sg=10 nx_gd=14 ny_ch=24 ny_bar=10 ny_buf=10

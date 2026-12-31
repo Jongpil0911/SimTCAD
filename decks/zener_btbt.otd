@@ -1,0 +1,29 @@
+# SimTCAD Device Deck (.otd) — symmetric p+/n+ Zener diode with band-to-band tunneling
+Workspace {
+    name = "zener_btbt"
+    device_type = "pn_diode"
+    length_um = 0.6
+    height_um = 0.2
+    junction_um = 0.3
+    Na = 5.0e18
+    Nd = 5.0e18
+}
+
+Terminal {
+    anode { bias = 0.0 }
+    cathode { bias = 0.0 }
+}
+
+Models {
+    T = 300.0
+    band2band = "kane_indirect"
+    band2band_field = "grad_psi"
+    tat = false
+}
+
+Sequence {
+    Equilibrium { Poisson }
+    Ramp(terminal="anode", start=0.0, stop=-3.0, steps=13) {
+        Coupled { Poisson Electron Hole }
+    }
+}

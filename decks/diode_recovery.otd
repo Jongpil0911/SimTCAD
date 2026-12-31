@@ -1,0 +1,32 @@
+# SimTCAD Device Deck (.otd) — p+-n Diode Reverse Recovery Transient
+Workspace {
+    name = "diode_recovery_demo"
+    device_type = "pn_diode"
+    length_um = 40.0
+    height_um = 0.5
+    junction_um = 4.0
+    Na = 1.0e18
+    Nd = 2.0e15
+    nx_half = 35
+    ny = 3
+}
+
+Terminal {
+    anode   { bias = 0.72, waveform = "ramp", v_start = 0.72, v_end = 0.45, t_start = 0.0, t_end = 2.0e-10 }
+    cathode { bias = 0.0 }
+}
+
+Models {
+    T = 300.0
+    mobility_model = "constant"
+    enable_srh = true
+    tau_n = 5.0e-8
+    tau_p = 5.0e-8
+}
+
+Sequence {
+    Equilibrium { Poisson }
+    Transient(method="tr_bdf2", t_start=0.0, t_end=1.0e-7, dt_init=2.0e-11, dt_max=2.0e-9, rtol=1.0e-3) {
+        Coupled { Poisson Electron Hole }
+    }
+}

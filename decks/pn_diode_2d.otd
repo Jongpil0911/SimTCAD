@@ -1,0 +1,37 @@
+# SimTCAD Device Deck (.otd) — 2D PN Diode Quasi-Stationary Forward/Reverse Sweep
+Workspace {
+    name = "pn_diode_native"
+    device_type = "pn_diode"
+    structure = "pn_diode_2d.ots"
+}
+
+Terminal {
+    anode { bias = 0.0 }
+    cathode { bias = 0.0 }
+}
+
+Models {
+    T = 300.0
+    mobility_model = "caughey_thomas"
+    enable_srh = true
+    enable_auger = false
+    tau_n = 1.0e-7
+    tau_p = 1.0e-7
+}
+
+Numerics {
+    max_newton_iter = 60
+    psi_tol = 1.0e-8
+}
+
+Output {
+    Potential, ElectronDensity, HoleDensity, ElectricField
+}
+
+Sequence {
+    Equilibrium { Poisson }
+    Coupled { Poisson Electron Hole }
+    Ramp(terminal="anode", start=-0.5, stop=0.7, steps=25) {
+        Coupled { Poisson Electron Hole }
+    }
+}

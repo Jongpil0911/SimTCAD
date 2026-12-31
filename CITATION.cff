@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use SimTCAD in your research, please cite it as below."
+title: "SimTCAD: an open-source TCAD device simulator"
+type: software
+authors:
+  - family-names: Jeong
+    given-names: Jongpil
+    email: jongpil.jeong@ieee.org
+    orcid: "https://orcid.org/0009-0003-5434-1601"
+    affiliation: "Independent Researcher, Daegu, Republic of Korea"
+version: 0.1.0
+license: Apache-2.0
+repository-code: "https://github.com/Jongpil0911/SimTCAD"
+keywords:
+  - TCAD
+  - semiconductor device simulation
+  - drift-diffusion
+  - finite volume method
+  - GaN HEMT

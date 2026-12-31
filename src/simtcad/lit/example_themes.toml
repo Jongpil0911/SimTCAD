@@ -1,0 +1,65 @@
+# SimTCAD literature-watch EXAMPLE themes (template only, not active by default).
+# Import with:  simtcad lit theme init --example
+# Then edit freely:  simtcad lit theme list / add / edit / remove
+#
+# Fields per theme:
+#   name             unique identifier (letters, digits, _ or -)
+#   title            human-readable name (optional)
+#   keywords         phrases used for trend n-grams and theme matching
+#   queries          search strings sent to arXiv / OpenAlex / Semantic Scholar / Crossref
+#                    (defaults to keywords if omitted)
+#   arxiv_categories optional arXiv categories restricting the arXiv query
+#   device_type      optional SimTCAD device-type hint used by the replication classifier
+
+[[theme]]
+name = "gan_hemt"
+title = "GaN HEMT"
+keywords = ["GaN HEMT", "AlGaN/GaN", "p-GaN gate", "2DEG", "current collapse"]
+queries = ["GaN HEMT", "AlGaN/GaN high electron mobility transistor"]
+arxiv_categories = ["cond-mat.mes-hall", "physics.app-ph"]
+device_type = "gan_hemt"
+
+[[theme]]
+name = "sic_power"
+title = "SiC power devices"
+keywords = ["SiC MOSFET", "4H-SiC", "SiC Schottky", "SiC JBS"]
+queries = ["SiC power MOSFET", "4H-SiC power device"]
+arxiv_categories = ["physics.app-ph", "cond-mat.mtrl-sci"]
+device_type = "sic"
+
+[[theme]]
+name = "finfet_gaa"
+title = "FinFET / gate-all-around"
+keywords = ["FinFET", "gate-all-around", "nanosheet", "nanowire transistor"]
+queries = ["FinFET", "gate-all-around nanosheet transistor"]
+arxiv_categories = ["cond-mat.mes-hall", "physics.app-ph"]
+device_type = "finfet"
+
+[[theme]]
+name = "btbt_tunneling"
+title = "Band-to-band tunneling"
+keywords = ["band-to-band tunneling", "BTBT", "tunnel FET", "Zener", "trap-assisted tunneling"]
+queries = ["band-to-band tunneling semiconductor device", "tunnel FET"]
+arxiv_categories = ["cond-mat.mes-hall", "physics.app-ph"]
+device_type = "pn_diode"
+
+[[theme]]
+name = "self_heating"
+title = "Self-heating"
+keywords = ["self-heating", "thermal resistance", "electrothermal", "thermal boundary resistance"]
+queries = ["self-heating transistor", "electrothermal simulation power device"]
+arxiv_categories = ["physics.app-ph", "cond-mat.mes-hall"]
+
+[[theme]]
+name = "quantum_correction"
+title = "Quantum correction"
+keywords = ["density gradient", "Schrodinger-Poisson", "quantum confinement", "quantum correction"]
+queries = ["density gradient quantum correction device simulation", "Schrodinger-Poisson transistor"]
+arxiv_categories = ["cond-mat.mes-hall", "physics.comp-ph"]
+
+[[theme]]
+name = "tcad_numerics"
+title = "TCAD numerics"
+keywords = ["TCAD", "drift-diffusion", "device simulation", "Scharfetter-Gummel", "Newton method"]
+queries = ["TCAD drift-diffusion simulation", "semiconductor device simulation numerical"]
+arxiv_categories = ["physics.comp-ph", "physics.app-ph", "math.NA"]

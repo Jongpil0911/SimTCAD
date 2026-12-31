@@ -1,0 +1,11 @@
+# SimTCAD Structure Deck (.ots) — 2D Long-Channel Planar n-MOSFET
+region "substrate" material="Silicon" L_gate_um=1.0 box=(0.0, 0.0, 2.0, 0.8)
+region "gate_oxide" material="SiO2" thickness_nm=15.0
+contact "source" kind="ohmic" edge="top_left"
+contact "drain" kind="ohmic" edge="top_right"
+contact "gate" kind="gate" edge="top_center"
+contact "bulk" kind="ohmic" edge="bottom"
+profile "p_body" species="Acceptor" conc=1.0e17 box=(0.0, 0.0, 2.0, 0.8)
+profile "n_sd" species="Donor" conc=1.0e19 depth=0.15
+refine "channel_surface" y=(0.65, 0.80) spacing=0.005
+build_mesh nx_ch=24 ny_si_surf=14

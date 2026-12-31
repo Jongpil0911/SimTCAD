@@ -1,0 +1,13 @@
+# SimTCAD Process Deck (.otp) — 2D Planar n-MOSFET Process-to-Device Flow
+# Steps: p-well implant -> gate oxidation -> poly gate deposition/pattern -> S/D As implant -> RTA anneal -> device mesh
+grid dim=2 width_um=2.0 depth_um=0.8 nx=81 nz=71
+init species="Boron" conc=1.0e17
+implant species="Boron" dose=2.0e12 energy_kev=30 model="pearson4"
+oxidize temp_c=900 time_min=45 ambient="dry" massoud=true
+deposit material="PolySi" thickness_nm=200
+etch material="PolySi" depth_nm=200 mode="anisotropic" keep=(0.5, 1.5)
+implant species="Arsenic" dose=3.0e15 energy_kev=40 model="pearson4" tilt_deg=7
+diffuse temp_c=1000 time_s=20 model="fair" ambient="inert"
+extract "channel" x_um=1.0
+extract "source_drain" x_um=0.2
+export_device gate=(0.5, 1.5) workfunction_shift=-0.35

@@ -1,0 +1,15 @@
+# SimTCAD Structure Deck (.ots) — Ohmic-Gate E-Mode p-GaN/Al0.15Ga0.85N/GaN HEMT
+# Analytic Greco et al. (2018) charge-control & Uemoto et al. (IEEE TED 2007) GIT Vth reference
+region "gan_buffer" material="GaN" thickness_nm=800.0 L_g_um=2.0 L_sg_um=1.0 L_gd_um=4.0
+region "gan_channel" material="GaN" thickness_nm=150.0
+region "algan_barrier" material="Al0.15Ga0.85N" thickness_nm=15.0 al_fraction=0.15
+region "pgan_gate" material="p-GaN" thickness_nm=110.0
+contact "source" kind="ohmic" edge="left_2deg"
+contact "drain" kind="ohmic" edge="right_2deg"
+contact "gate" kind="ohmic" edge="top_pgan"
+contact "substrate" kind="ohmic" edge="bottom"
+profile "uid_channel" species="Donor" conc=1.0e15
+profile "n_sd_ohmic" species="Donor" conc=1.0e19
+profile "pgan_mg" species="MgAcceptor" conc=2.0e19
+profile "c_buffer_trap" species="CarbonTrap" conc=1.0e17
+build_mesh nx_g=16 nx_sg=8 nx_gd=10 ny_ch=20 ny_bar=10 ny_buf=8 ny_pgan=10

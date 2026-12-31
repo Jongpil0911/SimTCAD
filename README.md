@@ -2,7 +2,7 @@
 
 **English** | [한국어](README.ko.md)
 
-> 🚧 **Work in progress.** Source code, documentation and examples are being prepared for the first public release.
+> **Source release.** This repository contains the SimTCAD source code, documentation and examples. Published validation results include only comparisons that match published literature or analytic theory.
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0003--5434--1601-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0003-5434-1601)
@@ -39,9 +39,9 @@ Its long-term goal is an open physics engine comparable to the end-to-end workfl
 
 | | Features |
 |---|---|
-| **Implemented** | 2D/3D drift-diffusion, Boltzmann/Fermi–Dirac statistics, GaN HEMT, transient and AC analysis, impact ionisation and tunnelling, 1D/2D process simulation, native decks, AI design agent, MCP server |
-| **In development** | Self-heating (electrothermal), optical generation for solar cells and LEDs, SiC, FinFET, IGBT/superjunction, SiGe HBT, non-volatile memory, field plates, measured-data comparison and calibration, Blender-style Python design API with a live viewer |
-| **Planned** | Hydrodynamic transport, quantum corrections, mixed-mode circuit coupling and a DTCO flow (device → compact model → circuit → standard cells) |
+| **Implemented** | 2D/3D drift-diffusion, Boltzmann/Fermi–Dirac statistics, GaN HEMT, transient and AC analysis, impact ionisation and tunnelling, 1D/2D process simulation, native decks, AI design agent, MCP server, DTCO flow (device simulation, BSIM4 fitting and ngspice inverter/ring-oscillator checks), non-volatile memory (SONOS/FeFET), SiC power devices, GaN power devices (field plates, buffer traps, dynamic on-resistance), Python design API |
+| **In development** | Self-heating (electrothermal), optical generation for solar cells and LEDs, FinFET, IGBT/superjunction, SiGe HBT, measured-data comparison and calibration, live design viewer |
+| **Planned** | Hydrodynamic transport, quantum corrections and mixed-mode circuit coupling |
 
 Features are marked as validated only where they match published literature or analytic theory.
 

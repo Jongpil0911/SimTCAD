@@ -1,0 +1,35 @@
+# SimTCAD Device Deck (.otd) — planar n-MOSFET drain breakdown (off state)
+Workspace {
+    name = "mosfet_bv"
+    device_type = "mosfet"
+    structure = "mosfet_2d.ots"
+    workfunction_shift = -0.56
+}
+
+Terminal {
+    source { bias = 0.0 }
+    drain { bias = 0.0 }
+    gate { bias = 0.0 }
+    bulk { bias = 0.0 }
+}
+
+Models {
+    T = 300.0
+    mobility_model = "canali"
+    enable_srh = true
+    enable_auger = true
+    avalanche_model = "van_overstraeten"
+    avalanche_material = "Si"
+    avalanche_driving_force = "electric_field"
+}
+
+Numerics {
+    max_newton_iter = 80
+}
+
+Sequence {
+    Equilibrium { Poisson }
+    Breakdown(terminal="drain", start=0.0, stop=60.0, compliance=1.0e-4, method="voltage") {
+        Coupled { Poisson Electron Hole }
+    }
+}

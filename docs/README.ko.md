@@ -20,8 +20,14 @@
 - [SimTCAD 3D 소자 솔버 (DeviceSolver3D)](models/solver3d_ko.md)
 - [SimTCAD 과도 해석(Transient), 트랩 동역학 및 AC 소신호 해석](models/transient_ko.md)
 - [밴드 간 터널링, 트랩 보조 터널링과 게이트 터널링](models/tunneling_ko.md)
+- [비휘발성 메모리 셀 설계와 문헌 검증](models/memory_ko.md)
+- [4H-SiC 전력 소자](models/sic_power_ko.md)
+- [GaN 전력 HEMT 설계](models/gan_power_ko.md)
+- [자기발열과 채널 열저항](selfheat.md)
 
 ## tools/ — 작업 도구
 - [SimTCAD 라이선스 분류(triage) 도구](tools/triage_ko.md)
+- [DTCO 흐름: 소자 TCAD에서 BSIM4·ngspice 회로까지](tools/dtco_ko.md)
+- [병렬 시뮬레이션 스윕](tools/parallel_ko.md)
 
 그림은 `figures/`, 다이어그램은 `diagrams/`에 있어요. `.excalidraw` 파일은 excalidraw.com에서 열어 고칠 수 있어요.

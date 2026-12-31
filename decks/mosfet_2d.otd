@@ -1,0 +1,37 @@
+# SimTCAD Device Deck (.otd) — 2D Long-Channel n-MOSFET Transfer Sweep
+Workspace {
+    name = "mosfet_native"
+    device_type = "mosfet"
+    structure = "mosfet_2d.ots"
+    workfunction_shift = -0.56
+}
+
+Terminal {
+    source { bias = 0.0 }
+    drain { bias = 0.05 }
+    gate { bias = 0.0 }
+    bulk { bias = 0.0 }
+}
+
+Models {
+    T = 300.0
+    mobility_model = "caughey_thomas"
+    enable_srh = true
+}
+
+Numerics {
+    max_newton_iter = 60
+    psi_tol = 1.0e-8
+}
+
+Output {
+    Potential, ElectronDensity, HoleDensity
+}
+
+Sequence {
+    Equilibrium { Poisson }
+    Bias(terminal="drain", value=0.05)
+    Ramp(terminal="gate", start=0.0, stop=2.0, steps=21) {
+        Coupled { Poisson Electron Hole }
+    }
+}
