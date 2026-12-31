@@ -6,6 +6,7 @@ __orcid__ = "0009-0003-5434-1601"
 
 from simtcad.design import Structure2D, Region, DesignError, GeometryError
 from simtcad import design
+from simtcad.mixedmode import Circuit, circuit
 from simtcad.api import (
     Device,
     SolveResult,
@@ -33,6 +34,8 @@ __all__ = [
     "DesignError",
     "GeometryError",
     "design",
+    "Circuit",
+    "circuit",
     "__version__",
     "__author__",
     "__orcid__",

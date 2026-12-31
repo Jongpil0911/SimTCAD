@@ -81,6 +81,8 @@ def main(argv: list[str] | None = None) -> int:
     add_lit_parser(sub)
 
     from simtcad.dtco.cli import register_dtco_subparser
+    from simtcad.mixedmode.cli import register_mixed_subparser
+    register_mixed_subparser(sub)
 
     register_dtco_subparser(sub)
 
@@ -218,6 +220,14 @@ def main(argv: list[str] | None = None) -> int:
             return run_dtco_cli(args)
         except (FileNotFoundError, ValueError, RuntimeError) as exc:
             parser.exit(2, f"simtcad dtco: {exc}\n")
+
+    if args.cmd == "mixed":
+        from simtcad.mixedmode.cli import run_mixed_cli
+
+        try:
+            return run_mixed_cli(args)
+        except (FileNotFoundError, ValueError, RuntimeError) as exc:
+            parser.exit(2, f"simtcad mixed: {exc}\n")
 
     return 1
 

@@ -10,6 +10,36 @@ import numpy as np
 
 from simtcad.dtco.bsim4 import BSIM4ModelCard
 from simtcad.dtco.ngspice import run_ngspice_batch
+from simtcad.dtco.parasitics_circuit import LayoutSpec, WireSpec, instance_suffix
+
+
+def _inv_subckt(nmos: BSIM4ModelCard, pmos: BSIM4ModelCard, wn_m: float, wp_m: float, l_m: float,
+                layout: LayoutSpec | None) -> list[str]:
+    lay = layout or LayoutSpec()
+    return [
+        ".subckt inv in out vdd gnd",
+        f"Mp out in vdd vdd {pmos.name} W={wp_m:.6e} L={l_m:.6e}" + instance_suffix(pmos, wp_m, lay),
+        f"Mn out in gnd gnd {nmos.name} W={wn_m:.6e} L={l_m:.6e}" + instance_suffix(nmos, wn_m, lay),
+        ".ends inv",
+    ]
+
+
+def _link(k: int, a: str, b: str, cload_f: float, wire: WireSpec | None) -> list[str]:
+    """Connect stage output a to next stage input b: optional lumped load and wire pi-model."""
+    lines: list[str] = []
+    if wire is None or wire.length_um <= 0.0:
+        if b != a:
+            lines.append(f"Rlink{k} {a} {b} 1e-3")
+        if cload_f > 0.0:
+            lines.append(f"C{k} {a} 0 {cload_f:.6e}")
+        return lines
+    half = 0.5 * wire.c_f
+    lines.append(f"Rw{k} {a} {b} {max(wire.r_ohm, 1e-3):.6e}")
+    lines.append(f"Cwa{k} {a} 0 {half:.6e}")
+    lines.append(f"Cwb{k} {b} 0 {half:.6e}")
+    if cload_f > 0.0:
+        lines.append(f"C{k} {b} 0 {cload_f:.6e}")
+    return lines
 
 
 @dataclass
@@ -140,9 +170,11 @@ def build_inverter_vtc_netlist(
     l_m: float = 1.0e-6,
     n_pts: int = 181,
     temp_c: float = 26.85,
+    layout: LayoutSpec | None = None,
 ) -> str:
     """Generate an ngspice netlist for a CMOS inverter DC VTC sweep."""
     dv = vdd / max(n_pts - 1, 1)
+    lay = layout or LayoutSpec()
     return "\n".join([
         "* SimTCAD DTCO CMOS Inverter VTC",
         f".temp {temp_c:.4f}",
@@ -150,8 +182,8 @@ def build_inverter_vtc_netlist(
         pmos.to_spice(),
         f"Vdd vdd 0 {vdd:.6g}",
         "Vin in 0 0",
-        f"Mp out in vdd vdd {pmos.name} W={wp_m:.6e} L={l_m:.6e}",
-        f"Mn out in 0 0 {nmos.name} W={wn_m:.6e} L={l_m:.6e}",
+        f"Mp out in vdd vdd {pmos.name} W={wp_m:.6e} L={l_m:.6e}" + instance_suffix(pmos, wp_m, lay),
+        f"Mn out in 0 0 {nmos.name} W={wn_m:.6e} L={l_m:.6e}" + instance_suffix(nmos, wn_m, lay),
         ".control",
         "set wr_singlescale",
         "set wr_vecnames",
@@ -172,10 +204,11 @@ def simulate_inverter_vtc(
     wp_m: float = 4.0e-6,
     l_m: float = 1.0e-6,
     n_pts: int = 181,
+    layout: LayoutSpec | None = None,
 ) -> InverterVTCResult:
     """Run CMOS inverter DC VTC in ngspice and extract VM, noise margins, and gain."""
     netlist = build_inverter_vtc_netlist(
-        nmos, pmos, vdd=vdd, wn_m=wn_m, wp_m=wp_m, l_m=l_m, n_pts=n_pts,
+        nmos, pmos, vdd=vdd, wn_m=wn_m, wp_m=wp_m, l_m=l_m, n_pts=n_pts, layout=layout,
     )
     run = run_ngspice_batch(netlist, output_files=["vtc.dat"])
     if run.returncode != 0 or run.data["vtc.dat"].size == 0:
@@ -292,6 +325,22 @@ def _first_crossing(t: np.ndarray, v: np.ndarray, v_thresh: float, rising: bool,
     raise RuntimeError(f"No {'rising' if rising else 'falling'} crossing found at {v_thresh} V")
 
 
+
+def _chain_links(cload_f: float, wire: WireSpec | None) -> list[str]:
+    """Four-stage inverter chain. Without a wire the stage output is the next input."""
+    use_wire = wire is not None and wire.length_um > 0.0
+    lines: list[str] = []
+    for k in range(1, 5):
+        src = f"n{k - 1}"
+        if use_wire:
+            lines.append(f"X{k} {src} o{k} vdd 0 inv")
+            lines.extend(_link(k, f"o{k}", f"n{k}", cload_f, wire))
+        else:
+            lines.append(f"X{k} {src} n{k} vdd 0 inv")
+            if cload_f > 0.0:
+                lines.append(f"C{k} n{k} 0 {cload_f:.6e}")
+    return lines
+
 def build_inverter_transient_netlist(
     nmos: BSIM4ModelCard,
     pmos: BSIM4ModelCard,
@@ -304,6 +353,8 @@ def build_inverter_transient_netlist(
     t_stop_s: float = 15.0e-9,
     t_step_s: float = 20.0e-12,
     temp_c: float = 26.85,
+    layout: LayoutSpec | None = None,
+    wire: WireSpec | None = None,
 ) -> str:
     """Build a 4-stage loaded CMOS inverter chain netlist to measure realistic FO1+Cload t_pd."""
     t_d1 = 0.2 * t_stop_s
@@ -315,18 +366,8 @@ def build_inverter_transient_netlist(
         pmos.to_spice(),
         f"Vdd vdd 0 {vdd:.6g}",
         f"Vin n0 0 PULSE(0 {vdd:.6g} {t_d1:.6e} 50p 50p {t_pw:.6e} {t_stop_s:.6e})",
-        ".subckt inv in out vdd gnd",
-        f"Mp out in vdd vdd {pmos.name} W={wp_m:.6e} L={l_m:.6e}",
-        f"Mn out in gnd gnd {nmos.name} W={wn_m:.6e} L={l_m:.6e}",
-        ".ends inv",
-        "X1 n0 n1 vdd 0 inv",
-        f"C1 n1 0 {cload_f:.6e}",
-        "X2 n1 n2 vdd 0 inv",
-        f"C2 n2 0 {cload_f:.6e}",
-        "X3 n2 n3 vdd 0 inv",
-        f"C3 n3 0 {cload_f:.6e}",
-        "X4 n3 n4 vdd 0 inv",
-        f"C4 n4 0 {cload_f:.6e}",
+        *_inv_subckt(nmos, pmos, wn_m, wp_m, l_m, layout),
+        *_chain_links(cload_f, wire),
         ".control",
         "set wr_singlescale",
         "set wr_vecnames",
@@ -349,11 +390,13 @@ def simulate_inverter_transient(
     cload_f: float = 10.0e-15,
     t_stop_s: float = 15.0e-9,
     t_step_s: float = 20.0e-12,
+    layout: LayoutSpec | None = None,
+    wire: WireSpec | None = None,
 ) -> InverterTransientResult:
     """Measure t_pHL, t_pLH, and t_pd of a FO1 + Cload CMOS inverter in ngspice."""
     netlist = build_inverter_transient_netlist(
         nmos, pmos, vdd=vdd, wn_m=wn_m, wp_m=wp_m, l_m=l_m,
-        cload_f=cload_f, t_stop_s=t_stop_s, t_step_s=t_step_s,
+        cload_f=cload_f, t_stop_s=t_stop_s, t_step_s=t_step_s, layout=layout, wire=wire,
     )
     run = run_ngspice_batch(netlist, output_files=["inv_tran.dat"], timeout_s=60.0)
     if run.returncode != 0 or run.data["inv_tran.dat"].size == 0:
@@ -403,17 +446,23 @@ def build_ring_oscillator_netlist(
     t_stop_s: float = 40.0e-9,
     t_step_s: float = 5.0e-12,
     temp_c: float = 26.85,
+    layout: LayoutSpec | None = None,
+    wire: WireSpec | None = None,
 ) -> str:
     """Build an N-stage (odd N >= 3) CMOS ring oscillator ngspice netlist."""
     if stages < 3 or stages % 2 == 0:
         raise ValueError(f"Ring oscillator requires an odd number of stages >= 3, got {stages}")
 
     stage_lines: list[str] = []
+    use_wire = wire is not None and wire.length_um > 0.0
     for k in range(stages):
         n_in = f"n{k}"
-        n_out = f"n{(k + 1) % stages}"
+        n_next = f"n{(k + 1) % stages}"
+        n_out = f"o{k}" if use_wire else n_next
         stage_lines.append(f"X{k+1} {n_in} {n_out} vdd 0 inv")
-        if cload_f > 0.0:
+        if use_wire:
+            stage_lines.extend(_link(k + 1, n_out, n_next, cload_f, wire))
+        elif cload_f > 0.0:
             stage_lines.append(f"C{k+1} {n_out} 0 {cload_f:.6e}")
 
     return "\n".join([
@@ -422,10 +471,7 @@ def build_ring_oscillator_netlist(
         nmos.to_spice(),
         pmos.to_spice(),
         f"Vdd vdd 0 {vdd:.6g}",
-        ".subckt inv in out vdd gnd",
-        f"Mp out in vdd vdd {pmos.name} W={wp_m:.6e} L={l_m:.6e}",
-        f"Mn out in gnd gnd {nmos.name} W={wn_m:.6e} L={l_m:.6e}",
-        ".ends inv",
+        *_inv_subckt(nmos, pmos, wn_m, wp_m, l_m, layout),
         *stage_lines,
         ".ic v(n0)=0",
         ".control",
@@ -452,6 +498,8 @@ def simulate_ring_oscillator(
     t_stop_s: float | None = None,
     t_step_s: float | None = None,
     t_pd_inv_s: float | None = None,
+    layout: LayoutSpec | None = None,
+    wire: WireSpec | None = None,
 ) -> RingOscillatorResult:
     """Simulate an N-stage CMOS ring oscillator in ngspice and measure steady-state frequency."""
     if t_stop_s is None:
@@ -463,7 +511,7 @@ def simulate_ring_oscillator(
 
     netlist = build_ring_oscillator_netlist(
         nmos, pmos, stages=stages, vdd=vdd, wn_m=wn_m, wp_m=wp_m, l_m=l_m,
-        cload_f=cload_f, t_stop_s=t_stop_s, t_step_s=t_step_s,
+        cload_f=cload_f, t_stop_s=t_stop_s, t_step_s=t_step_s, layout=layout, wire=wire,
     )
     run = run_ngspice_batch(netlist, output_files=["ro.dat"], timeout_s=60.0)
     if run.returncode != 0 or run.data["ro.dat"].size == 0:

@@ -41,9 +41,9 @@
 
 | | 기능 |
 |---|---|
-| **구현됨** | 2D/3D 드리프트-확산, Boltzmann/Fermi–Dirac 통계, GaN HEMT, 과도·AC 해석, 충돌 이온화와 터널링, 1D/2D 공정 시뮬레이션, 네이티브 덱, AI 설계 에이전트, MCP 서버, DTCO 흐름(소자 시뮬레이션, BSIM4 피팅, ngspice 인버터·링 오실레이터 확인), 비휘발성 메모리(SONOS/FeFET), SiC 전력 소자, GaN 전력 소자(필드 플레이트, 버퍼 트랩, 동적 온저항), Python 설계 API |
+| **구현됨** | 2D/3D 드리프트-확산, Boltzmann/Fermi–Dirac 통계, GaN HEMT, 과도·AC 해석, 충돌 이온화와 터널링, 1D/2D 공정 시뮬레이션, 네이티브 덱, AI 설계 에이전트, MCP 서버, DTCO 흐름(소자 시뮬레이션, BSIM4 피팅, ngspice 인버터·링 오실레이터 확인), 비휘발성 메모리(SONOS/FeFET), SiC 전력 소자, GaN 전력 소자(필드 플레이트, 버퍼 트랩, 동적 온저항), Python 설계 API, DTCO 기생성분 추출, DEVSIM 기능의 선택적 이식, 혼합모드 소자-회로 시뮬레이션 |
 | **개발 중** | 자기발열(전기-열 결합), 태양전지·LED 광생성, FinFET, IGBT/초접합, SiGe HBT, 측정 데이터 비교·보정, 실시간 설계 뷰어 |
-| **계획** | Hydrodynamic 수송, 양자 보정, 혼합모드 회로 결합 |
+| **계획** | Hydrodynamic 수송, 양자 보정 |
 
 문헌이나 해석 이론과 일치하는 기능만 검증된 것으로 표시합니다.
 

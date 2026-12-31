@@ -29,5 +29,7 @@
 - [SimTCAD Deck Triage Tool](tools/triage.md)
 - [DTCO Flow: Device TCAD to BSIM4 and ngspice](tools/dtco.md)
 - [Parallel Simulation Sweeps](tools/parallel.md)
+- [Selective DEVSIM Capability Port](tools/devsim_port.md)
+- [Mixed-Mode Device-Circuit Simulation](tools/mixed_mode.md)
 
 Figures are in `figures/` and diagrams in `diagrams/`. The `.excalidraw` files can be opened and edited at excalidraw.com.

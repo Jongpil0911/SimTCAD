@@ -1,0 +1,6 @@
+Resistor-loaded TCAD diode
+V1 in 0 1.0
+R1 in n1 500
+XD1 anode=n1 cathode=0 type=pn_diode
+.op
+.end

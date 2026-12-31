@@ -65,6 +65,14 @@ class BSIM4ModelCard:
     cgso: float = 0.0
     cgdo: float = 0.0
     cgbo: float = 0.0
+    # Junction capacitance (defaults 0 keep the ideal-contact model of the first DTCO step)
+    cj: float = 0.0
+    mj: float = 0.5
+    pb: float = 1.0
+    cjsw: float = 0.0
+    mjsw: float = 0.33
+    pbsw: float = 1.0
+    parasitics: bool = False
 
     def to_spice(self) -> str:
         """Format as an ngspice-compatible BSIM4 level=54 .model card."""
@@ -79,6 +87,14 @@ class BSIM4ModelCard:
             f"+ rdsw={self.rdsw:.6g} pclm={self.pclm:.6g}",
             f"+ cgso={self.cgso:.6e} cgdo={self.cgdo:.6e} cgbo={self.cgbo:.6e}",
         ]
+        if self.parasitics:
+            lines.append(
+                # ngspice BSIM4 uses source/drain-specific names (cjs/cjd, ...), not cj.
+                f"+ cjs={self.cj:.6e} cjd={self.cj:.6e} mjs={self.mj:.6g} mjd={self.mj:.6g}"
+                f" pbs={self.pb:.6g} pbd={self.pb:.6g}"
+                f" cjsws={self.cjsw:.6e} cjswd={self.cjsw:.6e} mjsws={self.mjsw:.6g} mjswd={self.mjsw:.6g}"
+                f" pbsws={self.pbsw:.6g} pbswd={self.pbsw:.6g}"
+            )
         return "\n".join(lines)
 
     def to_dict(self) -> dict[str, Any]:

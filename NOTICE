@@ -1,0 +1,38 @@
+SimTCAD (simtcad)
+Copyright 2026 Jongpil Jeong
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+---
+Third-Party Attributions
+
+This project adapts algorithms and design patterns from DEVSIM:
+
+  DEVSIM
+  Copyright 2013--2026 DEVSIM LLC
+  Licensed under the Apache License, Version 2.0
+  https://github.com/devsim/devsim
+  DEVSIM is a registered trademark of DEVSIM LLC.
+
+Derived/adapted components in SimTCAD:
+  - src/simtcad/geom/gmsh_mesh2d.py
+      Gmsh ASCII mesh import (.msh v2/v4) and 2D Voronoi circumcenter dual
+      edge-couple / node-volume computation adapted from DEVSIM's
+      src/meshing/GmshLoader.cc, src/GeomModels/TriangleEdgeCouple.cc,
+      and src/GeomModels/TriangleNodeVolume.cc.
+  - src/simtcad/device/symbolic_model.py
+      Symbolic expression evaluation and automatic analytical derivative
+      generation architecture inspired by DEVSIM's src/AutoEquation/
+      (NodeExprModel, EdgeExprModel, ExprEquation) implemented in Python
+      using SymPy.
+  - src/simtcad/device/extended_precision.py
+      Quad-precision (binary128 / 34-digit) Scharfetter-Gummel and Newton
+      refinement concept inspired by DEVSIM's float128 extended-precision
+      mode (examples/diode/gmsh_diode3d_float128.py).
+  - src/simtcad/device/devsim_backend.py
+      Optional cross-check wrapper calling the installed devsim Python
+      package (Apache-2.0) when available.

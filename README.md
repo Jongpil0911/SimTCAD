@@ -39,9 +39,9 @@ Its long-term goal is an open physics engine comparable to the end-to-end workfl
 
 | | Features |
 |---|---|
-| **Implemented** | 2D/3D drift-diffusion, Boltzmann/Fermi–Dirac statistics, GaN HEMT, transient and AC analysis, impact ionisation and tunnelling, 1D/2D process simulation, native decks, AI design agent, MCP server, DTCO flow (device simulation, BSIM4 fitting and ngspice inverter/ring-oscillator checks), non-volatile memory (SONOS/FeFET), SiC power devices, GaN power devices (field plates, buffer traps, dynamic on-resistance), Python design API |
+| **Implemented** | 2D/3D drift-diffusion, Boltzmann/Fermi–Dirac statistics, GaN HEMT, transient and AC analysis, impact ionisation and tunnelling, 1D/2D process simulation, native decks, AI design agent, MCP server, DTCO flow (device simulation, BSIM4 fitting and ngspice inverter/ring-oscillator checks), non-volatile memory (SONOS/FeFET), SiC power devices, GaN power devices (field plates, buffer traps, dynamic on-resistance), Python design API, DTCO parasitic extraction, selective DEVSIM capability port, mixed-mode device-circuit simulation |
 | **In development** | Self-heating (electrothermal), optical generation for solar cells and LEDs, FinFET, IGBT/superjunction, SiGe HBT, measured-data comparison and calibration, live design viewer |
-| **Planned** | Hydrodynamic transport, quantum corrections and mixed-mode circuit coupling |
+| **Planned** | Hydrodynamic transport and quantum corrections |
 
 Features are marked as validated only where they match published literature or analytic theory.
 

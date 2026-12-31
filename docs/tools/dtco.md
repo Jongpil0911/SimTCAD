@@ -86,3 +86,91 @@ Using the fitted BSIM4 models in `ngspice-44.2` with $V_{DD} = 1.8\text{ V}$, $W
 
 - The current extraction fits $V_{BS} = 0$ room-temperature ($300\text{ K}$) characteristics; body-bias and multi-temperature fitting are planned next.
 - Compact models beyond ngspice's built-in BSIM4—such as **BSIM-CMG** (for FinFET/GAA) and **ASM-HEMT** (for GaN HEMT) compiled via **OpenVAF**—are future work. Users will obtain Compact Model Coalition (CMC) Verilog-A source files directly under their respective license terms.
+
+
+## Parasitics: Overlap, Junction, Contact Resistance and Wire RC
+
+The baseline cards leave `RDSW` near zero because the TCAD source/drain contacts are ideal, set `CGSO = CGDO = CGBO = 0`, and do not specify junction capacitance. The parasitic step extracts these terms from TCAD C–V and from an analytic contact model, then reruns the inverter and ring oscillator.
+
+```bash
+# Extract overlap, junction and series resistance; write <pol>_bsim4_parasitics.json
+simtcad dtco parasitics --models-dir results/dtco --overlap-um 0.10 --rho-c 1e-7
+
+# Inverter and ring oscillator with device parasitics and a 20 um wire pi-model
+simtcad dtco ring --stages 5 --models-dir results/dtco --parasitics --wire-length-um 20
+simtcad dtco ring --stages 11 --models-dir results/dtco --parasitics --wire-length-um 0
+```
+
+`--parasitics` loads the parasitic cards, emits `AS/AD/PS/PD` from the S/D extension length (`--sd-length-um`, default 0.5 um), and inserts a wire pi-model when `--wire-length-um` is positive. `--wire-r-ohm-um` and `--wire-c-ff-um` override the wire defaults.
+
+### Overlap and fringing capacitance
+
+The preset box source/drain edges coincide with the gate edges, so the baseline device has only fringing capacitance. A gate-to-S/D overlap of $L_{ov} = 0.10\,\mu\text{m}$ is added by extending the box source/drain under the gate. $C_{gs} = -C(\text{gate},\text{source})$ is taken in accumulation ($V_D = V_S = V_B = 0$).
+
+| Quantity | Value | Reference | Error |
+|---|---|---|---|
+| Plate overlap $\varepsilon_{ox} L_{ov}/t_{ox}$ | 2302 fF/cm | analytic | — |
+| TCAD increment at $\|V_G\| = 3$ V | 2024 fF/cm | vs plate | −12.1% |
+| TCAD increment at $\|V_G\| = 2$ V | 2197 fF/cm | vs plate | −4.6% |
+| No-overlap fringing at $\|V_G\| = 3$ V | 634 fF/cm | BSIM4 outer fringe 730 fF/cm | −13.2% |
+| No-overlap fringing at $\|V_G\| = 2$ V | 756 fF/cm | BSIM4 outer fringe 730 fF/cm | +3.6% |
+| `CGSO = CGDO` at $\|V_G\| = 2$ V | $2.223\times10^{-10}$ F/m | vs plate $2.302\times10^{-10}$ F/m | −3.4% |
+
+`CGSO` is chosen at $\|V_G\| = 2$ V so that the BSIM4 accumulation $C_{gs}$ equals the TCAD value (2953.0 fF/cm for both). `CGBO = 0` because the 2D cross-section has no width-edge capacitance. `CGSL/CGDL` are not fitted: $C_{gs}$ keeps rising toward $V_G = 0$ as the surface leaves strong accumulation, which a bias-independent overlap term does not represent. NMOS and PMOS give the same overlap capacitance.
+
+### Junction capacitance
+
+The source/drain-to-body capacitance $C_{sb} = -C(\text{source},\text{bulk})$ is swept in reverse bias for $L_{sd} = 0.5, 1.0, 2.0\,\mu\text{m}$. A linear fit $C(L_{sd}) = C_j L_{sd} + C_{jsw,\text{eff}}$ separates the area and sidewall parts.
+
+| Parameter | Extracted | Analytic check |
+|---|---|---|
+| `CJ` | $9.272\times10^{-4}$ F/m² | $C_{j0} = \sqrt{q\varepsilon N/(2V_{bi})} = 9.288\times10^{-4}$ F/m² |
+| TCAD area capacitance at $V_r = 0$ | $8.854\times10^{-8}$ F/cm² | −4.68% vs analytic $C_{j0}$ |
+| `PB` | 0.967 V | $V_{bi} = 0.952$ V |
+| `MJ` | 0.494 | abrupt junction 0.5 |
+| `CJSW` | $2.736\times10^{-10}$ F/m | 2D gate-facing sidewall only |
+| `PBSW` | 0.764 V | — |
+| `MJSW` | 0.604 | — |
+
+Area fit RMS is 5.0% and sidewall fit RMS is 3.4%. ngspice BSIM4 uses the source/drain-specific names `cjs/cjd`, `mjs/mjd`, `pbs/pbd`, `cjsws/cjswd`, `mjsws/mjswd` and `pbsws/pbswd`; the unsuffixed names are ignored. The netlist instances carry `AS = AD = W L_{sd}` and `PS = PD = W`. `PS` counts only the gate-facing sidewall of the 2D cross-section.
+
+The baseline card is not free of junction capacitance: ngspice BSIM4 supplies nonzero default junction capacitances when these parameters are omitted. The parasitic card replaces those defaults with the extracted values.
+
+### Contact and series resistance
+
+The contact is described by the transmission-line model, tagged analytic:
+
+```math
+L_T = \sqrt{\rho_c/R_{sh}}, \qquad R_c = \frac{\sqrt{\rho_c R_{sh}}}{W}\coth\!\left(\frac{L_c}{L_T}\right)
+```
+
+with silicide specific contact resistivity $\rho_c = 1\times10^{-7}\,\Omega\,\text{cm}^2$, contact length $L_c = 0.30\,\mu\text{m}$, and the sheet resistance of the $x_j = 0.15\,\mu\text{m}$, $10^{19}\,\text{cm}^{-3}$ diffusion from the Caughey–Thomas mobility. The diffusion between the contact edge and the gate edge is added, and `RDSW` $= (R_s + R_d) W$ with $W$ in µm.
+
+| Device | $R_{sh}$ (Ω/sq) | $L_T$ (µm) | $R_c$ (Ω·µm) | $R_{ext}$ (Ω·µm) | Analytic `RDSW` (Ω·µm) |
+|---|---|---|---|---|---|
+| NMOS | 404.1 | 0.157 | 66.4 | 80.8 | 294.5 |
+| PMOS | 575.7 | 0.132 | 77.5 | 115.1 | 385.3 |
+
+The parasitic cards use these analytic `RDSW` values. A refit of `RDSW` alone to the TCAD I–V with lumped $R_s = R_d$ is weakly constrained and is stored under `results/unvalidated/dtco_parasitics/`.
+
+### Wire RC
+
+Each stage can be followed by a pi-model: series $R_w = r' L$ and $C_w/2$ at each end. Defaults are $L = 20\,\mu\text{m}$, $r' = 0.10\,\Omega/\mu\text{m}$ and $c' = 0.20\,\text{fF}/\mu\text{m}$, so $R_w = 2\,\Omega$ and $C_w = 4\,\text{fF}$. The capacitance 0.2 fF/µm is the rule-of-thumb value for minimum-pitch wires in Rabaey, Chandrakasan and Nikolić, *Digital Integrated Circuits: A Design Perspective*, 2nd ed., 2003, Ch. 4. The resistance 0.10 Ω/µm corresponds to a local Cu line of about $0.4\times0.5\,\mu\text{m}$ with an effective resistivity near $2.0\times10^{-8}\,\Omega\,\text{m}$.
+
+### Inverter and ring oscillator
+
+$V_{DD} = 1.8$ V, $W_n = 2\,\mu\text{m}$, $W_p = 4\,\mu\text{m}$, $L = 1\,\mu\text{m}$, $C_{load} = 10$ fF.
+
+| Case | $V_M$ (V) | $t_{pd}$ (ps) | 5-stage RO (MHz) | vs $1/(2Nt_{pd})$ | 11-stage RO (MHz) | vs $1/(2Nt_{pd})$ |
+|---|---|---|---|---|---|---|
+| No parasitics | 0.9256 | 437.0 | 228.30 | 0.23% | 103.61 | 0.39% |
+| Device parasitics | 0.9257 | 497.9 | 200.10 | 0.37% | 90.81 | 0.53% |
+| Device + 20 µm wire | 0.9257 | 559.2 | 178.35 | 0.27% | 80.94 | 0.43% |
+
+Device parasitics lower the 5-stage frequency by 12.3% and the 11-stage frequency by 12.4%. Adding the 20 µm wire lowers them by 21.9% relative to the case without parasitics. $V_M$ is unchanged.
+
+Elmore comparison uses the average small-signal load $C_{out} + C_{in} + C_{load}$ (+ wire capacitance). Relative to no parasitics, the capacitance ratio is 1.101 for device parasitics and 1.242 with the wire, while the $t_{pd}$ ratios are 1.139 and 1.280 (about 3.4% and 3.0% higher than the capacitance ratios). From device parasitics to device plus wire, the capacitance ratio is 1.127 and the delay ratio is 1.123 (−0.4%). The series wire resistance is only 2 Ω, negligible beside the inverter on-resistance of order 20 kΩ, so the wire acts mainly as added capacitance.
+
+![Overlap and junction C-V](../figures/dtco/parasitics_cv.png)
+
+![Parasitic inverter and ring oscillator](../figures/dtco/parasitics_circuits.png)

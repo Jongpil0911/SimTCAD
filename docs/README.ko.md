@@ -29,5 +29,7 @@
 - [SimTCAD 라이선스 분류(triage) 도구](tools/triage_ko.md)
 - [DTCO 흐름: 소자 TCAD에서 BSIM4·ngspice 회로까지](tools/dtco_ko.md)
 - [병렬 시뮬레이션 스윕](tools/parallel_ko.md)
+- [DEVSIM 기능의 선택적 이식](tools/devsim_port_ko.md)
+- [혼합모드 소자-회로 시뮬레이션](tools/mixed_mode_ko.md)
 
 그림은 `figures/`, 다이어그램은 `diagrams/`에 있어요. `.excalidraw` 파일은 excalidraw.com에서 열어 고칠 수 있어요.

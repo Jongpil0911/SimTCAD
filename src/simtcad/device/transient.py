@@ -924,6 +924,7 @@ class TransientSolver2D:
             vals_final = np.concatenate([vals_all[keep], np.ones(self._dir_dofs.size)])
 
             J = sparse.coo_matrix((vals_final, (rows_final, cols_final)), shape=(n_dof, n_dof)).tocsc()
+            self._last_jacobian = J
             dx = s._linsolve(J, -F)
             if not np.all(np.isfinite(dx)):
                 return psi, n, p, ft_cur, False, it

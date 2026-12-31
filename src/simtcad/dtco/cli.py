@@ -19,6 +19,7 @@ from simtcad.dtco.circuits import (
 )
 from simtcad.dtco.plots import plot_bsim4_fit, plot_cmos_circuits
 from simtcad.dtco.tcad_extract import MOSFETDataset, simulate_mosfet_dataset
+from simtcad.dtco.parasitics_circuit import LayoutSpec, WireSpec
 
 
 def register_dtco_subparser(subparsers: Any) -> argparse.ArgumentParser:
@@ -55,6 +56,20 @@ def register_dtco_subparser(subparsers: Any) -> argparse.ArgumentParser:
     p_ring.add_argument("--l-um", type=float, default=1.0, help="Gate length [um]")
     p_ring.add_argument("--cload-ff", type=float, default=10.0, help="Per-stage load capacitance [fF]")
     p_ring.add_argument("--no-plots", action="store_true", help="Skip generating PNG plots")
+    p_ring.add_argument("--parasitics", action="store_true",
+                        help="Use parasitic model cards (<pol>_bsim4_parasitics.json) with overlap, junction caps, RDSW and wire RC")
+    p_ring.add_argument("--wire-length-um", type=float, default=20.0, help="Inter-stage wire length [um] (with --parasitics)")
+    p_ring.add_argument("--wire-r-ohm-um", type=float, default=0.10, help="Wire resistance per um [ohm/um]")
+    p_ring.add_argument("--wire-c-ff-um", type=float, default=0.20, help="Wire capacitance per um [fF/um]")
+    p_ring.add_argument("--sd-length-um", type=float, default=0.5, help="S/D extension length for AS/AD [um]")
+
+    p_par = dtco_sub.add_parser(
+        "parasitics",
+        help="Extract overlap, junction and series-resistance parasitics from TCAD and write parasitic BSIM4 cards",
+    )
+    p_par.add_argument("--models-dir", default="results/dtco", help="Directory with fitted <pol>_bsim4.json cards")
+    p_par.add_argument("--overlap-um", type=float, default=0.10, help="Gate-to-S/D overlap added under the gate [um]")
+    p_par.add_argument("--rho-c", type=float, default=1.0e-7, help="Specific contact resistivity [ohm cm^2]")
 
     return p_dtco
 
@@ -111,8 +126,14 @@ def run_dtco_cli(args: argparse.Namespace) -> int:
         out_dir = Path(args.output) if args.output else models_dir
         out_dir.mkdir(parents=True, exist_ok=True)
 
-        nmos = BSIM4ModelCard.from_json(models_dir / "nmos_bsim4.json")
-        pmos = BSIM4ModelCard.from_json(models_dir / "pmos_bsim4.json")
+        suffix = "_bsim4_parasitics.json" if args.parasitics else "_bsim4.json"
+        nmos = BSIM4ModelCard.from_json(models_dir / f"nmos{suffix}")
+        pmos = BSIM4ModelCard.from_json(models_dir / f"pmos{suffix}")
+        layout = LayoutSpec(sd_len_um=args.sd_length_um) if args.parasitics else None
+        wire = None
+        if args.parasitics and args.wire_length_um > 0.0:
+            wire = WireSpec(length_um=args.wire_length_um, r_ohm_per_um=args.wire_r_ohm_um,
+                            c_fF_per_um=args.wire_c_ff_um)
 
         vth_n: float | None = None
         vth_p: float | None = None
@@ -136,29 +157,38 @@ def run_dtco_cli(args: argparse.Namespace) -> int:
         l_m = args.l_um * 1e-6
         cload_f = args.cload_ff * 1e-15
 
-        vtc = simulate_inverter_vtc(nmos, pmos, vdd=args.vdd, wn_m=wn_m, wp_m=wp_m, l_m=l_m)
+        vtc = simulate_inverter_vtc(nmos, pmos, vdd=args.vdd, wn_m=wn_m, wp_m=wp_m, l_m=l_m, layout=layout)
         avm = analytic_inverter_vm(vtc, nmos, pmos, vth_n=vth_n, vth_p=vth_p)
         tran = simulate_inverter_transient(
             nmos, pmos, vdd=args.vdd, wn_m=wn_m, wp_m=wp_m, l_m=l_m, cload_f=cload_f,
+            layout=layout, wire=wire,
         )
         ro = simulate_ring_oscillator(
             nmos, pmos, stages=args.stages, vdd=args.vdd, wn_m=wn_m, wp_m=wp_m,
-            l_m=l_m, cload_f=cload_f, t_pd_inv_s=tran.t_pd_s,
+            l_m=l_m, cload_f=cload_f, t_pd_inv_s=tran.t_pd_s, layout=layout, wire=wire,
         )
 
+        tag = f"{args.stages}stage" + ("_parasitics" if args.parasitics else "")
         if not args.no_plots:
-            plot_cmos_circuits(vtc, avm, tran, ro, out_dir / f"cmos_inverter_ro_{args.stages}stage.png")
-
+            plot_cmos_circuits(vtc, avm, tran, ro, out_dir / f"cmos_inverter_ro_{tag}.png")
         report = {
+            "parasitics": bool(args.parasitics),
+            "wire_length_um": args.wire_length_um if wire is not None else 0.0,
             "inverter_vtc": vtc.summary_dict(),
             "analytic_vm": avm.summary_dict(),
             "inverter_transient": tran.summary_dict(),
             "ring_oscillator": ro.summary_dict(),
         }
-        (out_dir / f"circuit_summary_{args.stages}stage.json").write_text(
+        (out_dir / f"circuit_summary_{tag}.json").write_text(
             json.dumps(report, indent=2), encoding="utf-8"
         )
         print(json.dumps(report, indent=2))
+        return 0
+
+    if args.dtco_cmd == "parasitics":
+        from simtcad.dtco.parasitics import extract_parasitics
+        summary = extract_parasitics(Path(args.models_dir), overlap_um=args.overlap_um, rho_c=args.rho_c)
+        print(json.dumps(summary, indent=2))
         return 0
 
     raise ValueError(f"Unknown dtco subcommand: {args.dtco_cmd}")
