@@ -49,6 +49,19 @@ n = N_c \mathcal{F}_{1/2}\!\left(\frac{\psi + \chi + \Lambda_n - \phi_n}{V_T}\ri
 On the p-GaN HEMT deck ($x_{\mathrm{Al}}=0.16, t_{\mathrm{bar}}=14\,$nm, $V_d=0.05\,$V), quantum confinement raises $V_{\mathrm{th}}$ by **+20.7 mV** in 2D DG (from 1.072 V to 1.092 V), closely matching the 1D DG (+21.0 mV) and 1D SP (+24.7 mV) continuum limits.
 
 ## 4. Figures (`results/quantum/`)
+
+![Quantum Si inversion profile](figures/quantum/fig1_si_mos_profile.png)
+
+*Si(100) inversion profile from Schrödinger–Poisson and density-gradient models. The 1D density-gradient sheet density differs from Schrödinger–Poisson by −1.04% at 3 nm oxide.*
+
+![Quantum Si C-V and threshold shifts](figures/quantum/fig2_si_mos_cv_vth.png)
+
+*Si MOS C–V and threshold shifts. At 3 nm oxide, the threshold shift is +32.6 mV (1D Schrödinger–Poisson), +33.8 mV (1D density gradient), and +34.0 mV (2D density gradient), a maximum difference of 1.4 mV.*
+
+![Quantum GaN 2DEG profile](figures/quantum/fig3_gan_2deg_profile.png)
+
+*AlGaN/GaN 2DEG profile. The 1D density-gradient sheet density differs from Schrödinger–Poisson by −0.28%.*
+
 - `fig1_si_mos_profile.png`: Si(100) inversion profile, centroid shift, and SP/DG band edges.
 - `fig2_si_mos_cv_vth.png`: Si(100) C–V, EOT increase, and $V_{\mathrm{th}}$ shift ($t_{\mathrm{ox}}=2, 3\,$nm).
 - `fig3_gan_2deg_profile.png`: AlGaN/GaN 2DEG profile, peak shift, and $\Gamma$-valley subbands.

@@ -37,6 +37,36 @@
 | 28 nm HKMG SONOS 고온 베이킹 (200–275 °C) | 평균 RMS 4.69 mV (초기 750 mV 대비 0.6%) | 측정 $V_{SP}(t)$ 곡선 (명시적 3변수 트랩 대역 피팅: 1.13–1.77 eV, $\nu_{th}=10^{8.01}$ Hz) | Yu 등 2026, Fig. 3(a) (OA) | `measured` |
 | HfO$_2$ FeFET 메모리 창 vs $t_{FE}$ | 0.895 / 1.790 / 2.685 V (5 / 10 / 15 nm) | 약 0.85 / 1.65 / 2.45 V (무보정 최대 차 9.6%); 이상식 $2 E_c t_{FE}$ = 1.0 / 2.0 / 3.0 V | Li 등, *Electronics* 2026, Fig. 7(b), DOI `10.3390/electronics15061274` (OA) | `simulated(Preisach-MVS)` + `analytic` |
 
+### 검증 그림
+
+![FN 해석식 비교](figures/memory/fig1_fn_current.png)
+
+*FN 전류와 Fowler–Nordheim 해석식의 비교. 최대 상대 오차는 0입니다.*
+
+![플로팅 게이트 쓰기 과도 특성](figures/memory/fig2_fg_write_kolodny_fig4.png)
+
+*5–25 V에서 플로팅 게이트 쓰기 과도 특성(선)과 Kolodny 등 1986, Fig. 4(원)의 비교. RMS 오차는 0.008–0.22 V입니다.*
+
+![플로팅 게이트 프로그램 기울기](figures/memory/fig3_fg_program_measured_fig6a.png)
+
+*Kolodny 등 1986, Fig. 6(a)의 측정 프로그램 곡선과 기울기만 비교한 결과: 1.36 V/dec 대 1.48 V/dec(상대 오차 8.1%). 절대 문턱 전압은 비교하지 않았습니다.*
+
+![ISPP 문턱 전압](figures/memory/fig4_fg_ispp.png)
+
+*ISPP 문턱 전압 증가량과 해석적 예측값인 펄스당 0.500 V의 비교. 펄스 폭 0.1 ms와 1 ms에서 마지막 펄스의 오차는 최대 0.000014 V입니다.*
+
+![SONOS 보존 특성](figures/memory/fig5_sonos_retention_yu2026.png)
+
+*Yu 등 2026과 SONOS 보존 특성 비교. 왼쪽: 측정 데이터에 맞춘 고온 베이킹 곡선으로 평균 RMS 오차는 4.69 mV입니다. 오른쪽: 85 °C T-모델 수명은 13.8년으로 문헌값 14.2년과 −3.2% 차이이며, Arrhenius 외삽값은 471.5년으로 문헌값 402.7년과 +17.1% 차이입니다.*
+
+![FeFET 메모리 창](figures/memory/fig6_fefet_preisach_li2026.png)
+
+*FeFET Preisach 이력 곡선과 메모리 창을 Li 등 2026, Fig. 7(b) 및 이상적인 해석식과 비교한 결과. 보정 없이 계산한 Li 등 대비 최대 차이는 9.6%입니다.*
+
+![2D MOSFET 읽기](figures/memory/fig8_readout_mosfet.png)
+
+*2D MOSFET 읽기 문턱 전압 이동과 계면 전하에 따른 문턱 전압의 해석식 비교. 최대 절대 오차는 1.63 mV입니다.*
+
 ## 3. 미검증 항목과 원인 (공개 출력 제외)
 
 `--unvalidated` 옵션 시에만 `results/unvalidated/memory/`에 저장됩니다.

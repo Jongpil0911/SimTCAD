@@ -37,6 +37,36 @@ All physics equations and benchmark datasets come exclusively from published lit
 | 28 nm HKMG SONOS bake curves (200–275 °C) | Mean RMS 4.69 mV (3.0–6.2 mV out of 750 mV) | Measured $V_{SP}(t)$ curves (declared 3-param trap-band fit: $E_t \in [1.13, 1.77]$ eV, $\nu_{th} = 10^{8.01}$ Hz) | Yu et al. 2026, Fig. 3(a) (OA) | `measured` |
 | HfO$_2$ FeFET memory window vs $t_{FE}$ | 0.895 / 1.790 / 2.685 V (5 / 10 / 15 nm) | ~0.85 / 1.65 / 2.45 V (max diff 9.6%, zero fit); ideal $2 E_c t_{FE}$ = 1.0 / 2.0 / 3.0 V | Li et al., *Electronics* 2026, Fig. 7(b), DOI `10.3390/electronics15061274` (OA) | `simulated(Preisach-MVS)` + `analytic` |
 
+### Validation figures
+
+![FN analytic comparison](../figures/memory/fig1_fn_current.png)
+
+*FN current compared with the analytic Fowler–Nordheim formula. Maximum relative error: 0.*
+
+![Floating-gate write transient](../figures/memory/fig2_fg_write_kolodny_fig4.png)
+
+*Floating-gate write transients at 5–25 V (lines) compared with Kolodny et al. 1986, Fig. 4 (circles). RMS error: 0.008–0.22 V.*
+
+![Floating-gate programming slope](../figures/memory/fig3_fg_program_measured_fig6a.png)
+
+*Slope-only comparison with the measured programming curve of Kolodny et al. 1986, Fig. 6(a): 1.36 V/dec versus 1.48 V/dec (relative error 8.1%). Absolute threshold voltages are not compared.*
+
+![ISPP threshold steps](../figures/memory/fig4_fg_ispp.png)
+
+*ISPP threshold-voltage steps compared with the analytic expectation of 0.500 V per pulse. Final-step error: at most 0.000014 V for pulse widths of 0.1 and 1 ms.*
+
+![SONOS retention](../figures/memory/fig5_sonos_retention_yu2026.png)
+
+*SONOS retention compared with Yu et al. 2026. Left: fitted bake curves against measured data, mean RMS error 4.69 mV. Right: T-model lifetime at 85 °C is 13.8 years versus 14.2 years (error −3.2%); the Arrhenius extrapolation gives 471.5 years versus 402.7 years (+17.1%).*
+
+![FeFET memory window](../figures/memory/fig6_fefet_preisach_li2026.png)
+
+*FeFET Preisach hysteresis and memory window compared with Li et al. 2026, Fig. 7(b), and the ideal analytic window. Maximum difference from Li et al. without fitting: 9.6%.*
+
+![2D MOSFET readout](../figures/memory/fig8_readout_mosfet.png)
+
+*2D MOSFET readout threshold shifts compared with the analytic relation between interface charge and threshold voltage. Maximum absolute error: 1.63 mV.*
+
 ## 3. Unvalidated Items & Causes (Excluded from Published Outputs)
 
 Written only with `--unvalidated` to `results/unvalidated/memory/`:

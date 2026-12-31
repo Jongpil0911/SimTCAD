@@ -25,6 +25,10 @@ All models, device structures, and validation benchmarks in this module are impl
    - At $L_d = 40\;\mu\text{m}$: $W_p = 5\;\mu\text{m}$ achieves $BV = 711.5\text{ V}, R_{\text{on,sp}} = 8.72\text{ m}\Omega\cdot\text{cm}^2$ (**$9.3\times$** below the 1D Si Baliga limit of $81.33\text{ m}\Omega\cdot\text{cm}^2$, vs. Fujihira 1997 limit $8.14\text{ m}\Omega\cdot\text{cm}^2$); $W_p = 2.5\;\mu\text{m}$ achieves $BV = 715.1\text{ V}, R_{\text{on,sp}} = 4.94\text{ m}\Omega\cdot\text{cm}^2$ (**$16.7\times$** below 1D Si).
    - At $L_d = 55\;\mu\text{m}, W_p = 2.5\;\mu\text{m}$: $BV = 880.1\text{ V}, R_{\text{on,sp}} = 6.79\text{ m}\Omega\cdot\text{cm}^2$ (**$20.4\times$** below 1D Si).
 
+![Superjunction on-resistance and breakdown trade-off](figures/igbt_sj/fig2_sj_ron_bv_tradeoff.png)
+
+*Superjunction specific on-resistance versus breakdown voltage compared with published silicon limits. At Ld = 40 µm and Wp = 5 µm, the simulated 8.72 mΩ·cm² is 7.1% above the Fujihira (1997) limit of 8.14 mΩ·cm².*
+
 ## 2. 2D Field-Stop IGBT (`simtcad.device.igbt`)
 
 ### 2.1 Structure and First-Principles Ambipolar Physics
@@ -39,6 +43,10 @@ p(y) = p_0 \frac{\sinh\!\left(\frac{W_B - y}{L_a}\right)}{\sinh\!\left(\frac{W_B
    - At $J_C = 100\text{ A/cm}^2$, $V_{GE} = 15\text{ V}$ and $\tau_n=\tau_p=0.1\;\mu\text{s}$ ($\tau_{HL}=0.2\;\mu\text{s}$), $V_{CE(\text{sat})} = 1.655\text{ V}$, which lies within the 600 V FS-IGBT range reported by Laska et al. (ISPSD 2000): $1.3$--$1.7\text{ V}$. This is the only point shown for this comparison.
 2. **Conductivity Modulation & Catenary Fit** (Fig. 3b):
    - Drift carrier density reaches $2.6$--$4.5\times 10^{16}\text{ cm}^{-3}$ ($258$--$453\times$ background $N_D = 10^{14}\text{ cm}^{-3}$) and matches the analytic ambipolar catenary profile to **$3.4\%$--$3.7\%$ relative RMSE**.
+
+![FS-IGBT forward characteristics and catenary comparison](figures/igbt_sj/fig3_igbt_forward_and_catenary.png)
+
+*FS-IGBT at 100 A/cm²: VCE(sat) = 1.655 V, within the 1.3–1.7 V range of Laska et al. (2000). The drift-carrier profiles differ from the analytic ambipolar catenary profile by 3.4%–3.7% relative RMSE.*
 
 ## 3. Known Limitations & Next Steps
 - **SJ MOSFET full channel overhead**: `extract_sj_ron_sp` isolates the 2D SJ drift + lateral-pinching resistance; adding a full planar/trench MOS channel, JFET neck, and substrate resistance will bridge directly to chip-level CoolMOS/MDmesh data (Deboy 1998; Saggio 2000).

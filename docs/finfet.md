@@ -96,6 +96,14 @@ Key physical findings:
 
 ## 5. Figures (`results/finfet/`, IEEE 300 DPI)
 
+![FinFET and GAA scaling](figures/finfet/fig2_scaling_ss_dibl_vs_lg_lambda.png)
+
+*SS and DIBL scaling compared with the Colinge / Lee et al. 2007 design guideline and the 59.6 mV/dec Boltzmann limit. At Lg/λ of about 9–10, SS is 61.2–62.4 mV/dec, 1.6–2.8 mV/dec above that limit.*
+
+![GAA quantum volume inversion](figures/finfet/fig3_quantum_volume_inversion.png)
+
+*GAA volume inversion compared with the behaviour described by Balestra et al. 1987. For 5–8 nm GAA, 2D DG and 2D SP threshold shifts differ by 2.9%–15%.*
+
 - `fig1_transfer_finfet_gaa.png`: 3D $I_d\text{–}V_g$ transfer curves at $L_g = 20\,\mathrm{nm}$ (FinFET vs. GAA Nanosheet vs. GAA Cylindrical).
 - `fig2_scaling_ss_dibl_vs_lg_lambda.png`: Universal SS and DIBL scaling vs. $L_g / \lambda$.
 - `fig3_quantum_volume_inversion.png`: 2D electron density maps and mid-height cut at $W = 5\,\mathrm{nm}$ showing volume inversion.

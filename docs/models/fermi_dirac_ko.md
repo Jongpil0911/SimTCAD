@@ -111,6 +111,10 @@ $\ln F_{1/2}(\eta)$와 $\ln F_{-1/2}(\eta)$는 다음과 같이 전 구간 $(-\i
 | Si NMOS ($L_g=1\,\mu\mathrm{m}$) $V_{\mathrm{th}}$ [V] | **0.6450** | 0.6446 | $-0.37\,\mathrm{mV}$ |
 | Si NMOS SS [mV/dec] | **89.93** | 89.93 | $-0.0001\,\mathrm{mV/dec}$ |
 
+![비축퇴 Fermi–Dirac 비교](../figures/fermi_dirac/fig3_nondegenerate_diode_mosfet.png)
+
+*비축퇴 한계에서 Fermi–Dirac과 Boltzmann 통계의 비교. 0.6 V에서 다이오드 전류 차이는 −0.013%, MOSFET 문턱 전압 차이는 −0.37 mV입니다.*
+
 ### 3.2 고농도 축퇴 $n^+$ 평형 페르미 준위 ($N_D = 10^{17}\text{–}10^{21}\,\mathrm{cm}^{-3}$)
 
 - SimTCAD 2D FD 평형 해의 $(E_F - E_c)$는 전 구간에서 해석 역함수 $V_T F_{1/2}^{-1}(N_D/N_c)$와 최대 오차 **$2.78\times 10^{-16}\,\mathrm{eV}$** (기계 정밀도)로 일치합니다.
@@ -129,6 +133,10 @@ $\ln F_{1/2}(\eta)$와 $\ln F_{-1/2}(\eta)$는 다음과 같이 전 구간 $(-\i
 | 0.35 | 17.195 | **16.461** | $0.150 \to 0.483$ | $+0.39\%$ |
 
 Fermi–Dirac 통계를 적용하면 AlGaN/GaN 계면에서 Boltzmann 통계가 만들던 비물리적 전자 농도 첨두($>2\times 10^{20}\,\mathrm{cm}^{-3}$)가 파울리 배타 원리에 의해 약 $8\times 10^{19}\,\mathrm{cm}^{-3}$ 수준으로 완화되고 우물 내부로 자연스럽게 퍼지며, $E_F - E_c$가 실제 2DEG 수준($\sim 0.34\,\mathrm{eV}$ at $x=0.25$)으로 상승하여 시트 농도 $n_s$가 약 $4\%$ 낮아집니다.
+
+![Fermi–Dirac GaN 2DEG 비교](../figures/fermi_dirac/fig4_gan_2deg_1d.png)
+
+*1D AlGaN/GaN의 Fermi–Dirac 2DEG 시트 농도와 Ambacher 식의 비교. Al 조성 0.15–0.35에서 오차는 +0.39% ~ +1.19%입니다.*
 
 ### 3.4 2D p-GaN 게이트 HEMT
 2D p-GaN 게이트 HEMT의 Fermi–Dirac 통계는 공개 문헌이나 해석적 기준과 대조한 검증이 아직 없습니다(**미검증, unvalidated**).

@@ -33,6 +33,18 @@
 ABC 모델 파라미터는 예시용(illustrative)이며 특정 소자에 맞춘 값이 아닙니다.
 조명 IV 결과는 Voc만 공개합니다. 문헌과 대조하지 않은 기능의 코드는 미검증 상태로 남아 있으며, 계산 결과는 --unvalidated 옵션으로 results/solar_led_unvalidated/ 에만 저장됩니다.
 
+![반사방지막 반사율 비교](figures/solar_led/fig2_tmm_arc.png)
+
+*1/4파장 단층 반사방지막의 TMM 반사율과 해석식 비교. 차이는 1×10⁻³¹ 미만입니다.*
+
+![태양전지 개방 전압 비교](figures/solar_led/fig3_voc.png)
+
+*조명 시 개방 전압 0.5293 V와 이상 다이오드 해석값 0.5295 V의 비교. 차이는 −0.0002 V입니다.*
+
+![LED ABC 내부 양자 효율 비교](figures/solar_led/fig5_abc_iqe_droop.png)
+
+*예시용 ABC 모델 IQE의 수치 계산과 해석해 비교. 최대 IQE는 각각 0.74271과 0.74272로, 차이는 0.00001입니다.*
+
 ## 한계 / 남은 일
 
 - 유한 표면 재결합 속도(패시베이션)와 국부 접촉 경계조건이 없습니다.

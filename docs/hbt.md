@@ -50,6 +50,10 @@ Because the fitted $\Delta E_g(x)$ is slightly quadratic, the code integrates th
 Figures: `results/hbt/sige_bands_vs_x.png` (material inputs) and `results/hbt/ic_ratio_vs_analytic.png`.
 Reproduce with `PYTHONPATH=src python scripts/hbt_benchmark.py`.
 
+![SiGe HBT analytic current ratio](figures/hbt/ic_ratio_vs_analytic.png)
+
+*SiGe HBT collector-current ratio relative to Si compared with the analytic Kroemer / Moll–Ross expression. The numerical ratio is 6.627 and the analytic ratio is 6.635 (relative error −0.12%).*
+
 ## Literature inputs and tags
 
 | Quantity | Reference value | Tag | Source |
